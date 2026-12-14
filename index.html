@@ -135,10 +135,10 @@ main{padding:0 16px;max-width:720px;margin:0 auto}
 #dock{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line)}
 #dock form{display:flex;gap:8px;max-width:720px;margin:0 auto}
 #say{flex:1;border-radius:22px;padding:10px 16px}
-#mic,#sendBtn{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center}
+#mic,#sendBtn,#scanBtn{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center}
 #mic{background:var(--acc);color:var(--on-acc)}
 #mic.live{animation:pulse 1.1s infinite}
-#sendBtn{background:var(--field)}
+#sendBtn,#scanBtn{background:var(--field)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 var(--acc)}100%{box-shadow:0 0 0 14px transparent}}
 #voiceHelp{max-width:720px;margin:6px auto 0;font-size:13px;color:var(--mute)}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -162,6 +162,7 @@ nav svg{width:24px;height:24px}
 </style>
 <div id="dock">
   <form id="sayForm" autocomplete="off">
+    <button type="button" id="scanBtn" aria-label="Log from a summary or screenshot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>
     <input id="say" type="text" enterkeyhint="send" placeholder="Say or type what you did" aria-label="Log by text or voice">
     <button type="submit" id="sendBtn" aria-label="Log it"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <button type="button" id="mic" aria-label="Speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -372,6 +373,53 @@ function parseBody(raw,measures){
   }
   return res;
 }
+/* workout summary (pasted text or screenshot text) */
+const SKIP_RE=/\b(duration|total|volume|calories|kcal|workout|date|records?|prs?|notes?|personal best|summary|session|bpm|heart|average|avg|km|steps|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|yesterday|am|pm)\b/;
+const SUM_FILLER=new Set('warm warmup up w drop dropset failure rest rpe rir each side per tempo'.split(' '));
+const UNIT_W='kgs?|lbs?|kilos?|kilograms?|pounds?';
+function summaryLineSets(n,defUnit){
+  const sets=[];
+  const pairRe=new RegExp('(\\d+(?:\\.\\d+)?) ?('+UNIT_W+')? ?(?:x|by|times) ?(\\d+)\\b','g');
+  const pairs=[...n.matchAll(pairRe)];
+  const unitOf=u=>u?(/^(kg|kilo)/.test(u)?'kg':'lb'):null;
+  if(pairs.length>1){
+    for(const m of pairs){const a=Number(m[1]),b=Number(m[3]),u=unitOf(m[2]);
+      if(!u&&a<=10){for(let i=0;i<a;i++)sets.push({r:b,w:null,unit:null,s:null})}
+      else sets.push({r:b,w:a,unit:u||defUnit,s:null});}
+    return sets;
+  }
+  const wm=n.match(new RegExp('(\\d+(?:\\.\\d+)?) ?('+UNIT_W+')\\b'));
+  let rest=wm?n.replace(wm[0],' '):n;
+  rest=rest.replace(/\breps?\b/g,' ');
+  const list=rest.match(/\d+(?: ?[,/] ?\d+)+/);
+  if(list&&!/\b(x|by|sets?|seconds?|secs?|s|minutes?|mins?)\b/.test(rest)){
+    for(const v of list[0].split(/[,/]/).map(x=>Number(x.trim())))sets.push({r:v,w:wm?Number(wm[1]):null,unit:wm?unitOf(wm[2]):null,s:null});
+    return sets;
+  }
+  const r=parsePiece(n,defUnit);
+  if(!r.hasNum)return sets;
+  for(let i=0;i<r.sets;i++)sets.push({r:r.reps??null,w:r.bw?null:(r.w??null),unit:r.unit||null,s:r.sec??null});
+  return sets;
+}
+function parseSummary(raw,exercises,defUnit){
+  const out=[];let cur=null;
+  for(let line of String(raw).split(/\r?\n/)){
+    line=line.replace(/^[\s•·▪●*>•–—-]+/,'').replace(/^(?:set|s|w|warm ?up|warmup)? ?\d+ ?[:.)]\s+/i,'').replace(/@/g,' at ').replace(/[:|()\[\]]/g,' ').trim();
+    if(!line)continue;
+    let n=normalize(line);
+    n=n.replace(/^(?:set|s|w|warm ?up|warmup) ?\d+\b/,' ').replace(/^\d+ ?[.)] /,' ').replace(/\s+/g,' ').trim();
+    if(SKIP_RE.test(n))continue;
+    const words=leftoverWords(n).filter(w=>!SUM_FILLER.has(w)&&/[a-z]{2,}/.test(w));
+    if(words.length){
+      const name=words.join(' ');
+      const ex=matchExercise(name,exercises);
+      cur={ex,name:ex?ex.name:name.replace(/^\w/,c=>c.toUpperCase()),sets:[]};out.push(cur);
+    }
+    if(!cur)continue;
+    cur.sets.push(...summaryLineSets(n,defUnit));
+  }
+  return out.filter(e=>e.sets.length);
+}
 /*PARSER-END*/
 </script>
 
@@ -515,6 +563,7 @@ const shortDate=d=>{const x=parseD(d);return x.getDate()+' '+x.toLocaleDateStrin
 function renderLog(){
   $('#dateLabel').textContent=dateLabel(curDate);
   document.querySelectorAll('#logSeg button').forEach(b=>b.classList.toggle('on',b.dataset.seg===seg));
+  $('#scanBtn').classList.toggle('hidden',seg!=='workout');
   $('#say').placeholder=seg==='food'?'e.g. chicken salad 450 calories 35 protein':seg==='body'?'e.g. weight 63.2, waist 68':'e.g. bench 3 sets of 8 at 40 kg';
   if(seg==='food')return renderFood();
   if(seg==='body')return renderBody();
@@ -735,9 +784,9 @@ function renderSet(){
   </div>
   <div class="card set-sec"><h2>Exercises (${exs.length})</h2>
     <div class="mute small" style="margin-bottom:8px">Nicknames are the words voice logging listens for, like “rdl” for Romanian deadlift.</div>
-    <input id="exSearch" type="search" placeholder="Search exercises" style="margin-bottom:6px">
+    <div class="row" style="margin-bottom:8px"><input id="exSearch" type="search" placeholder="Search exercises" class="grow" style="width:auto"><button class="btn acc" data-act="editEx">+ New</button></div>
     <div id="exList">${exs.map(e=>`<div class="list-item" data-name="${esc(normName(e.name+' '+e.aliases.join(' ')))}"><div class="t">${esc(e.name)}<small>${esc(e.group||'')}${e.aliases.length?' · '+esc(e.aliases.slice(0,4).join(', ')):''}</small></div><button class="btn sm" data-act="editEx" data-id="${e.id}">Edit</button></div>`).join('')}</div>
-    <button class="btn sm acc" data-act="editEx" style="margin-top:10px">+ New exercise</button>
+    <button class="btn sm" data-act="editEx" style="margin-top:10px">+ New exercise</button>
   </div>
   <div class="card set-sec"><h2>Backup</h2>
     <div class="mute small" style="margin-bottom:10px">Your data lives only in this phone's Safari storage${storageOK?'':' (saving is failing right now)'}. Export a backup now and then and keep it in Files or iCloud Drive.</div>
@@ -769,7 +818,7 @@ function restore(d,str){const o=JSON.parse(str);for(const [k,v] of [['workouts',
 let pickCb=null;
 function openPicker(onPick,title){
   const exs=S.exercises.filter(e=>!e.archived).sort((a,b)=>a.name.localeCompare(b.name));
-  openSheet(`<h2>${esc(title||'Add exercise')}</h2><input id="pkSearch" type="search" placeholder="Search or type a new name"><div id="pkList">${exs.map(e=>`<button class="pick" data-act="pk" data-id="${e.id}" data-name="${esc(normName(e.name+' '+e.aliases.join(' ')))}">${esc(e.name)}<small>${esc(e.group||'')}</small></button>`).join('')}</div><button class="pick hidden" id="pkNew" data-act="pkNew"></button>`);
+  openSheet(`<h2>${esc(title||'Add exercise')}</h2><input id="pkSearch" type="search" placeholder="Search, or type a new exercise name"><button class="btn acc hidden" id="pkNew" data-act="pkNew" style="width:100%;margin-top:8px"></button><div class="mute small" style="margin:8px 0 0">Not in the list? Type its name above to create it.</div><div id="pkList">${exs.map(e=>`<button class="pick" data-act="pk" data-id="${e.id}" data-name="${esc(normName(e.name+' '+e.aliases.join(' ')))}">${esc(e.name)}<small>${esc(e.group||'')}</small></button>`).join('')}</div>`);
   pickCb=onPick;
   const s=$('#pkSearch');
   s.addEventListener('input',()=>{const q=normName(s.value);document.querySelectorAll('#pkList .pick').forEach(b=>b.classList.toggle('hidden',!!q&&!b.dataset.name.includes(q)));const nb=$('#pkNew');nb.classList.toggle('hidden',!q);nb.textContent='+ Create “'+s.value.trim()+'”'});
@@ -830,11 +879,11 @@ function useTemplate(id){
 }
 
 /* ---------- voice / text logging ---------- */
-let draft=[],draftKind='workout',draftText='';
+let draft=[],draftKind='workout',draftText='',draftFrom='say';
 const FOODISH=/\b(calories|calorie|kcals?|cals?|kilocalories|proteins?)\b/;
 function handleUtterance(text){
   text=text.trim();if(!text)return;
-  draftText=text;
+  draftText=text;draftFrom='say';
   if(seg==='body')return bodyFlow(text);
   if(seg==='food'||FOODISH.test(normalize(text)))return foodFlow(text);
   workoutFlow(text);
@@ -846,7 +895,7 @@ function foodFlow(text){
   if(!S.settings.confirm&&draft.every(f=>f.name&&f.cal!=null))commitFood();else showFoodDraft();
 }
 function showFoodDraft(){
-  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">Heard: “${esc(draftText)}”</div>
+  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">${draftFrom==='summary'?'From your summary. Check each row, then save.':'Heard: “'+esc(draftText.length>140?draftText.slice(0,140)+'…':draftText)+'”'}</div>
   ${draft.map((f,i)=>`<div class="pv"><input data-di="${i}" data-df="name" value="${esc(f.name)}" placeholder="Food name"><div class="g" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label>Calories (kcal)</label><input type="number" min="0" step="any" inputmode="decimal" data-di="${i}" data-df="cal" value="${f.cal??''}"></div><div><label>Protein (g)</label><input type="number" min="0" step="any" inputmode="decimal" data-di="${i}" data-df="p" value="${f.p??''}"></div></div></div>`).join('')}
   <div class="row"><button class="btn grow" data-act="close">Cancel</button><button class="btn grow acc" data-act="saveDraft">Save ${draft.length} item${draft.length>1?'s':''}</button></div>`);
 }
@@ -865,7 +914,7 @@ function bodyFlow(text){
 }
 function showBodyDraft(){
   const ms=S.measures.filter(m=>!m.archived);
-  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">Heard: “${esc(draftText)}”</div>
+  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">${draftFrom==='summary'?'From your summary. Check each row, then save.':'Heard: “'+esc(draftText.length>140?draftText.slice(0,140)+'…':draftText)+'”'}</div>
   ${draft.map((b,i)=>{const m=mById(b.mid);return `<div class="pv"><div class="g" style="grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:0"><select data-di="${i}" data-df="mid">${ms.map(x=>`<option value="${x.id}" ${x.id===b.mid?'selected':''}>${esc(x.name)}</option>`).join('')}</select><div class="fld"><input type="number" min="0" step="any" inputmode="decimal" data-di="${i}" data-df="v" value="${mToDisp(m,b.v)}"><span>${esc(mUnit(m))}</span></div></div></div>`}).join('')}
   <div class="row"><button class="btn grow" data-act="close">Cancel</button><button class="btn grow acc" data-act="saveDraft">Save</button></div>`);
 }
@@ -894,7 +943,7 @@ function workoutFlow(text){
 function showDraft(){
   const exs=S.exercises.filter(e=>!e.archived).sort((a,b)=>a.name.localeCompare(b.name));
   const total=draft.reduce((a,d)=>a+d.sets,0);
-  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">Heard: “${esc(draftText)}”</div>
+  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">${draftFrom==='summary'?'From your summary. Check each row, then save.':'Heard: “'+esc(draftText.length>140?draftText.slice(0,140)+'…':draftText)+'”'}</div>
   ${draft.map((d,i)=>{const ex=d.exId?exById(d.exId):null;const isTime=ex&&ex.type==='time';
   return `<div class="pv"><select data-di="${i}" data-df="ex">${d.exId?'':`<option value="__new" selected>New: ${esc(d.newName||'Exercise')}</option><option value="" disabled>──────</option>`}${exs.map(e=>`<option value="${e.id}" ${e.id===d.exId?'selected':''}>${esc(e.name)}</option>`).join('')}</select>
   <div class="g"><div><label>Sets</label><input type="number" min="1" inputmode="numeric" data-di="${i}" data-df="sets" value="${d.sets}"></div>
@@ -915,10 +964,10 @@ function syncDraft(){
 }
 function commitDraft(){
   const before=snap(),dd=curDate;
-  let n=0;
+  let n=0;const made={};
   for(const d of draft){
     let exId=d.exId;
-    if(!exId){const ex=newExercise(d.newName||'Exercise');if(d.s&&d.r==null)ex.type='time';exId=ex.id}
+    if(!exId){const key=normName(d.newName||'Exercise');if(made[key])exId=made[key];else{const ex=newExercise(d.newName||'Exercise');if(d.s&&d.r==null)ex.type='time';exId=made[key]=ex.id}}
     const sets=[];for(let i=0;i<d.sets;i++)sets.push({r:d.r,w:d.w,s:d.s});
     addEntry(exId,sets);n+=d.sets;
   }
@@ -926,6 +975,62 @@ function commitDraft(){
   toast(`Logged ${n} set${n>1?'s':''}`,()=>restore(dd,before));
   if(S.settings.autoRest)startTimer(S.settings.rest);
 }
+
+/* ---------- summary / screenshot ---------- */
+function openSummary(){
+  openSheet(`<h2>Log from a summary</h2>
+  <div class="mute small" style="margin-bottom:10px">Paste a workout summary (from Notes, another app, a message), or pick a screenshot and the app will read its text.</div>
+  <textarea id="sumText" rows="9" placeholder="Bench press&#10;Set 1: 40 kg x 8&#10;Set 2: 40 kg x 8&#10;&#10;Squat 60kg 5,5,5&#10;Pull ups 8/8/6"></textarea>
+  <div class="row" style="margin-top:8px"><label class="btn grow" for="sumImg">Choose screenshot</label><input id="sumImg" type="file" accept="image/*" class="hidden"></div>
+  <div id="ocrStatus" class="small mute" style="margin-top:8px"></div>
+  <div class="small mute" style="margin-top:8px">Tip: iPhone can copy text from a screenshot too. Open it in Photos, press and hold on the text, tap Copy, then paste it here.</div>
+  <div class="row" style="margin-top:14px"><button class="btn grow" data-act="close">Cancel</button><button class="btn grow acc" data-act="readSum">Read workout</button></div>`);
+}
+function summaryFlow(text){
+  const items=parseSummary(text,S.exercises,U());
+  if(!items.length){toast('I couldn’t find exercises with sets in that text.');return false}
+  draft=[];draftKind='workout';draftFrom='summary';draftText=text;
+  for(const it of items){
+    let row=null;
+    for(const st of it.sets){
+      const v={r:st.r,w:toKg(st.w,st.unit),s:st.s};
+      if(row&&row.r===v.r&&row.w===v.w&&row.s===v.s){row.sets++;continue}
+      row={exId:it.ex?it.ex.id:null,newName:it.ex?null:it.name,sets:1,r:v.r,w:v.w,s:v.s};draft.push(row);
+    }
+  }
+  showDraft();return true;
+}
+const OCR_SRC='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+function loadScript(src){return new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src=src;sc.onload=()=>res();sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc)})}
+function prepImage(file){return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{try{
+    const w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(Math.max(1,1600/w),4000/Math.max(w,h));
+    const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+    const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);
+    const id=g.getImageData(0,0,c.width,c.height),d=id.data;let sum=0;
+    for(let i=0;i<d.length;i+=4){const y=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];d[i]=d[i+1]=d[i+2]=y;sum+=y}
+    if(sum/(d.length/4)<110)for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=255-d[i]}
+    g.putImageData(id,0,0);URL.revokeObjectURL(url);res(c)}catch(e){rej(e)}};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('image'))};img.src=url;
+})}
+async function runOCR(file){
+  const st=t=>{const el=$('#ocrStatus');if(el)el.textContent=t};
+  try{
+    st('Loading the text reader… The first time can take up to a minute and needs internet.');
+    await loadScript(window.LIFTLOG_OCR_SRC||OCR_SRC);
+    const c=await prepImage(file);
+    st('Reading the screenshot…');
+    const worker=await Tesseract.createWorker('eng',1,Object.assign({logger:m=>{if(m.status==='recognizing text')st('Reading the screenshot… '+Math.round(m.progress*100)+'%')}},window.LIFTLOG_OCR_OPTS||{}));
+    const {data}=await worker.recognize(c);await worker.terminate();
+    const box=$('#sumText');if(!box)return;
+    const txt=(data.text||'').trim();
+    if(!txt){st('No text found in that picture. Try a clearer screenshot, or paste the text instead.');return}
+    box.value=(box.value.trim()?box.value.trim()+'\n\n':'')+txt;
+    st('Done. Check the text above and fix anything that was misread, then tap Read workout.');
+  }catch(e){st('Couldn’t read that picture. Check you’re online and try again, or paste the text instead.')}
+}
+$('#scanBtn').addEventListener('click',()=>openSummary());
 
 /* speech */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -992,6 +1097,7 @@ document.addEventListener('change',e=>{
   if(el.dataset.df==='ex'&&draftKind==='workout'){syncDraft();showDraft();return}
   if(el.dataset.df==='mid'&&draftKind==='body'){syncDraft();showBodyDraft();return}
   if(el.dataset.tf==='ex'){syncTplDraft();drawTpl(S.templates.some(t=>t.id===tplDraft.id));return}
+  if(el.id==='sumImg'&&el.files[0]){runOCR(el.files[0]);el.value='';return}
   if(el.id==='importFile'&&el.files[0]){
     const f=el.files[0];const rd=new FileReader();
     rd.onload=()=>{let d;try{d=JSON.parse(rd.result)}catch(err){toast('That file isn’t a valid backup.');return}
@@ -1036,6 +1142,7 @@ document.addEventListener('click',e=>{
     case 'pickTpl':openSheet(`<h2>Start a template</h2>${S.templates.map(t=>`<button class="pick" data-act="useTpl" data-id="${t.id}">${esc(t.name)}<small>${esc(t.items.map(i=>exName(i.ex)).join(', '))}</small></button>`).join('')}`);break;
     case 'useTpl':closeSheet();useTemplate(b.dataset.id);break;
     case 'goSet':{const to=b.dataset.to;tab='set';render();setTimeout(()=>{const t=document.getElementById(to);t&&t.scrollIntoView({block:'start'})},50);break}
+    case 'readSum':{const t=$('#sumText').value;if(!t.trim()){toast('Paste a summary or choose a screenshot first');return}summaryFlow(t);break}
     case 'saveDraft':syncDraft();if(draftKind==='food')commitFood();else if(draftKind==='body')commitBody();else commitDraft();break;
     case 'editFood':{const f=b.dataset.id?(S.food[curDate]||[]).find(x=>x.id===b.dataset.id):null;foodSheet(f);break}
     case 'saveFood':{
