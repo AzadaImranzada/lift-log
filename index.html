@@ -117,7 +117,7 @@ main{padding:6px 16px 0;max-width:720px;margin:0 auto}
 .steps li{counter-increment:s;padding:7px 0 7px 38px;position:relative;font-size:15px}
 .steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--cc,var(--acc)) 18%,var(--card));color:color-mix(in srgb,var(--cc,var(--acc)) 80%,#000);font-weight:800;font-size:13px;display:grid;place-items:center}
 .tip{background:var(--field);border-radius:14px;padding:10px 12px;font-size:14px}
-.pseg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--field);border-radius:14px;padding:4px;margin-bottom:14px}
+.pseg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--field);border-radius:14px;padding:4px;margin-bottom:14px}
 .pseg button{min-height:38px;border-radius:11px;font-weight:750;font-size:14px;color:var(--mute)}
 .pseg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .profile{display:flex;gap:14px;align-items:center}
@@ -192,6 +192,49 @@ main{padding:6px 16px 0;max-width:720px;margin:0 auto}
 .calc .row2:first-child{border-top:0}
 .calc .big2{font-size:22px}
 .calc .btn{white-space:nowrap}
+.nudge{display:block;width:100%;text-align:left;border:0;font:inherit;color:var(--ink);cursor:pointer;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 14%,var(--card)),var(--card))}
+.nudge div{font-size:15px;line-height:1.4;margin-bottom:6px}
+.stk .sh{display:flex;gap:12px;align-items:flex-start}.stk .se{font-size:28px;line-height:1}.stk .sh b{font-size:17px}
+.snum{display:flex;align-items:baseline;gap:8px;margin:14px 0 10px}.snum b{font-size:40px;font-weight:850;line-height:1}.snum span{color:var(--mute)}.snum em{margin-left:auto;font-style:normal;font-size:13px;color:var(--mute);background:var(--field);padding:4px 10px;border-radius:99px}
+.dots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
+.dot{display:inline-block;width:100%;aspect-ratio:1;border-radius:50%;background:var(--line)}
+.dleg .dot{width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.dot.y{background:#22b36b}.dot.p{background:#f5b82e}.dot.n{background:var(--line)}.dot.t{background:transparent;box-shadow:inset 0 0 0 2px var(--acc)}
+.dleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
+.wbars{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:5px;height:90px;margin-top:20px!important;align-items:end;margin-top:6px}
+.wbars>div{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.wbars>div i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--line);min-height:3px}
+.wbars>div.ok i{background:#22b36b}.wbars>div.now i{outline:2px solid var(--acc);outline-offset:1px}
+.wbars>div span{position:absolute;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+.wbars .gl{position:absolute;left:0;right:0;border-top:2px dashed var(--acc);opacity:.7}
+.bgrp{margin-bottom:14px}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge{border-radius:16px;padding:10px 4px;text-align:center;background:var(--field);color:var(--mute);opacity:.6}
+.badge b{display:block;font-size:20px;font-weight:850}.badge span{font-size:11px}
+.badge.on{opacity:1;color:#fff;background:linear-gradient(140deg,#ff8a3d,#ff3d6e);box-shadow:0 6px 14px rgba(255,90,54,.25)}
+.celeb{text-align:center;position:relative;padding-top:10px}.celeb .cbig{font-size:64px;animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.burst{position:absolute;left:50%;top:40px;pointer-events:none}
+.burst span{position:absolute;font-size:22px;animation:fly 1.2s ease-out forwards;--a:calc(var(--i) * 60deg)}
+@keyframes fly{0%{transform:rotate(var(--a)) translateY(0);opacity:1}100%{transform:rotate(var(--a)) translateY(-90px);opacity:0}}
+.ftile{background:var(--tb);flex:none;width:46px;height:46px;border-radius:14px;display:inline-grid;place-items:center;font-size:25px;line-height:1}
+.card.meal{padding:14px 14px 6px}
+.mhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.mhead .memo{font-size:20px}.mhead b{font-size:17px}
+.mhead .msum{margin-left:auto;color:var(--mute);font-size:13px}
+.madd{width:32px;height:32px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.mempty{color:var(--mute);font-size:14px;padding:6px 0 10px}
+.frow{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.mhead+.frow{border-top:0}
+.fbtn2{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.fmain{display:flex;flex-direction:column;min-width:0}
+.fname{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmeta{font-size:13px;color:var(--mute);margin-top:2px}.fmeta b{color:var(--ink);font-weight:600}
+.ftag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--field);color:var(--mute);margin-left:4px;vertical-align:1px}
+.ftag.est{background:#fff3cc;color:#8a6200}
+:root[data-theme=dark] .ftile{background:color-mix(in srgb,var(--tb) 22%,var(--card))}
+:root[data-theme=dark] .ftag.est{background:#4a3c12;color:#ffd977}
+@media (prefers-color-scheme:dark){:root[data-theme=auto] .ftile{background:color-mix(in srgb,var(--tb) 22%,var(--card))}:root[data-theme=auto] .ftag.est{background:#4a3c12;color:#ffd977}}
 </style>
 <header>
   <div class="top"><div><div class="hsub" id="hSub"></div><h1 id="hTitle">Today</h1></div><div id="sumLine"></div></div>
@@ -201,7 +244,7 @@ main{padding:6px 16px 0;max-width:720px;margin:0 auto}
 <section id="v-today"></section>
 <section id="v-workouts" class="hidden"></section>
 <section id="v-food" class="hidden"></section>
-<section id="v-prog" class="hidden"><div class="pseg" id="pseg"><button data-act="pseg" data-p="charts">Charts</button><button data-act="pseg" data-p="body">Body</button><button data-act="pseg" data-p="history">History</button></div><div id="progIn"></div></section>
+<section id="v-prog" class="hidden"><div class="pseg" id="pseg"><button data-act="pseg" data-p="charts">Charts</button><button data-act="pseg" data-p="body">Body</button><button data-act="pseg" data-p="history">History</button><button data-act="pseg" data-p="streaks">Streaks</button></div><div id="progIn"></div></section>
 <section id="v-me" class="hidden"><div id="meTop"></div><div id="meIn"></div></section>
 </main>
 
@@ -538,7 +581,7 @@ function sideJoints(P){
   const ua2=P.ru2!==undefined?t+P.ru2:(P.ua2!==undefined?P.ua2:ua), fa2=P.rf2!==undefined?t+P.rf2:(P.fa2!==undefined?P.fa2:fa);
   const th=P.th,sh=P.sh,th2=P.th2!==undefined?P.th2:th,sh2=P.sh2!==undefined?P.sh2:sh;
   const ft=P.ft!==undefined?P.ft:0,ft2=P.ft2!==undefined?P.ft2:ft;
-  const J={};J.hip=[0,0];J.sho=AP(J.hip,AL.t,t);J.nk=AP(J.sho,AL.nk,t);J.head=AP(J.nk,AL.hd,t);
+  const J={};J.hip=[0,0];J.sho=AP(J.hip,AL.t+(P.su||0),t);J.nk=AP(J.sho,AL.nk,t);J.head=AP(J.nk,AL.hd,t);
   J.elb=AP(J.sho,AL.ua,ua);J.wri=AP(J.elb,AL.fa,fa);J.hand=AP(J.wri,AL.hn,P.hn!==undefined?P.hn:fa);
   J.elb2=AP(J.sho,AL.ua,ua2);J.wri2=AP(J.elb2,AL.fa,fa2);J.hand2=AP(J.wri2,AL.hn,P.hn!==undefined?P.hn:fa2);
   J.kne=AP(J.hip,AL.th,th);J.ank=AP(J.kne,AL.sh,sh);J.toe=AP(J.ank,AL.ft,ft);
@@ -595,6 +638,7 @@ function drawProps(props,J){
     else if(k==='tower')g+=`<rect x="${v[0]-5}" y="14" width="10" height="166" rx="3" fill="var(--prop)"/>`;
     else if(k==='cable'){const w=J[v[2]||'hand'];g+=`<line x1="${v[0]}" y1="${v[1]}" x2="${w[0].toFixed(1)}" y2="${w[1].toFixed(1)}" stroke="var(--cable)" stroke-width="1.8"/>`+DOT([v[0],v[1]],3.5,'var(--metal)');}
     else if(k==='band'){const w=J[v[2]||'hand'];g+=`<line x1="${v[0]}" y1="${v[1]}" x2="${w[0].toFixed(1)}" y2="${w[1].toFixed(1)}" stroke="var(--band)" stroke-width="3" stroke-linecap="round"/>`+DOT([v[0],v[1]],3,'var(--band)');}
+    else if(k==='link'){const p=J[v[0]],q=J[v[1]];if(p&&q)g+=`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="var(--band)" stroke-width="3" stroke-linecap="round"/>`;}
     else if(k==='pad'){const w=J[v[0]];g+=DOT(w,v[1]||6,'var(--prop)');}
     else if(k==='seat')g+=`<rect x="${v[0]}" y="${v[1]}" width="${v[2]}" height="8" rx="4" fill="var(--prop)"/><line x1="${v[0]+v[2]/2}" y1="${v[1]+7}" x2="${v[0]+v[2]/2}" y2="180" stroke="var(--prop)" stroke-width="4"/>`+(v[3]?`<rect x="${v[0]-4}" y="${v[1]-v[3]}" width="8" height="${v[3]}" rx="4" fill="var(--prop)" transform="rotate(${v[4]||0} ${v[0]} ${v[1]})"/>`:'');
     else if(k==='plate'){const w=J[v[0]];g+=`<rect x="${(w[0]-3).toFixed(1)}" y="${(w[1]-16).toFixed(1)}" width="6" height="32" rx="3" fill="var(--prop)" transform="rotate(${v[1]||0} ${w[0].toFixed(1)} ${w[1].toFixed(1)})"/>`;}
@@ -803,6 +847,67 @@ ANIM.middlesplit=AF({view:'front',a:{a:40,eb:20,l:62,kb:0},b:{a:40,eb:20,l:78,kb
 ANIM.hipflexor=AF({props:[['mat',40,130]],a:{t:-90,th:30,sh:95,th2:115,sh2:180,ft2:180,ua:95,fa:70,an:'foot',at:[130,180]},b:{t:-95,th:8,sh:100,th2:125,sh2:182,ft2:180,ua:-95,fa:-95,an:'foot',at:[130,180]},per:3400});
 ANIM.hamstring=AF({props:[['mat',30,150]],a:{t:-90,th:0,sh:0,ft:-80,ua:40,fa:40,an:'hip',at:[70,172]},b:{t:-22,th:0,sh:0,ft:-80,ua:6,fa:4,an:'hip',at:[70,172]},per:3400});
 /*ANIMLIB-END*/
+/*ANIMLIB2-START*/
+const QUAD={t:182,th:88,sh:0,ft:0,ua:90,fa:90,hn:0,an:'hand',at:[62,176]};
+const LIE={t:180,an:'hip',at:[100,172]};
+Object.assign(ANIM,{
+ pushup_incline:AF({props:[['bench',36,128,50,0]],a:{t:203,th:23,sh:23,ft:60,ua:85,fa:88,hn:0,an:'hand',at:[60,128]},b:{t:198,th:18,sh:18,ft:60,ua:30,fa:95,hn:0,an:'hand',at:[60,128]}}),
+ pullover_db:AF({eq:'db',props:BP_PROPS,a:{t:180,th:28,sh:98,ua:-88,fa:-88,an:'hip',at:[120,132]},b:{t:180,th:28,sh:98,ua:195,fa:195,an:'hip',at:[120,132]}}),
+ shrug_db:AF({eq:'db',a:{t:-90,th:90,sh:90,ua:90,fa:90,at:[96,180]},b:{t:-90,th:90,sh:90,ua:90,fa:90,su:7,at:[96,180]}}),
+ shrug_bb:AF({eq:'bb',a:{t:-90,th:90,sh:90,ua:90,fa:90,at:[96,180]},b:{t:-90,th:90,sh:90,ua:90,fa:90,su:7,at:[96,180]}}),
+ straightarm_cable:AF({eq:'handle',props:[['tower',150]],a:{t:-70,th:95,sh:85,ua:-30,fa:-30,at:[88,180]},b:{t:-70,th:95,sh:85,ua:95,fa:95,at:[88,180]},over:[['cable',150,20,'hand']]}),
+ swing_kb:AF({eq:'kb',a:{t:-18,th:105,sh:82,ua:110,fa:115,at:[100,180]},b:{t:-92,th:90,sh:90,ua:2,fa:2,at:[100,180]},per:1800}),
+ pullthrough_cable:AF({eq:'handle',props:[['tower',22]],a:{t:-15,th:105,sh:82,ua:105,fa:115,at:[110,180]},b:{t:-90,th:90,sh:90,ua:95,fa:100,at:[110,180]},over:[['cable',22,176,'hand']]}),
+ uprow_bb:AF({eq:'bb',a:{t:-90,th:90,sh:90,ua:92,fa:88,at:[96,180]},b:{t:-90,th:90,sh:90,ua:-170,fa:-15,at:[96,180]}}),
+ uprow_db:AF({eq:'db',a:{t:-90,th:90,sh:90,ua:92,fa:88,at:[96,180]},b:{t:-90,th:90,sh:90,ua:-170,fa:-15,at:[96,180]}}),
+ reardelt_db:AF({eq:'db',a:{t:-15,th:100,sh:84,ua:92,fa:92,at:[104,180]},b:{t:-15,th:100,sh:84,ua:178,fa:178,at:[104,180]}}),
+ reardelt_machine:AF({eq:'handle',props:[['seat',58,132,40,0],['tower',150]],a:{t:-92,th:0,sh:90,ua:0,fa:0,an:'hip',at:[74,128]},b:{t:-92,th:0,sh:90,ua:185,fa:185,an:'hip',at:[74,128]}}),
+ frontraise_db:AF({eq:'db',a:{t:-90,th:90,sh:90,ua:88,fa:88,at:[96,180]},b:{t:-90,th:90,sh:90,ua:-4,fa:-4,at:[96,180]}}),
+ frontraise_cable:AF({eq:'handle',props:[['tower',30]],a:{t:-90,th:90,sh:90,ua:88,fa:88,at:[96,180]},b:{t:-90,th:90,sh:90,ua:-4,fa:-4,at:[96,180]},over:[['cable',30,176,'hand']]}),
+ pikepush_bw:AF({props:[['mat',30,150]],a:{t:120,th:62,sh:62,ft:0,ua:118,fa:118,hn:0,an:'hand',at:[72,176]},b:{t:130,th:60,sh:60,ft:0,ua:40,fa:130,hn:0,an:'hand',at:[72,176]}}),
+ handstand:AF({props:[['mat',30,150]],a:{t:90,th:-90,sh:-90,ft:0,ua:90,fa:90,hn:0,an:'hand',at:[100,176]},b:{t:92,th:-88,sh:-88,ft:0,ua:91,fa:91,hn:0,an:'hand',at:[100,176]},per:3200}),
+ skull_bb:AF({eq:'ez',props:BP_PROPS,a:{t:180,th:28,sh:98,ua:-100,fa:-95,an:'hip',at:[120,132]},b:{t:180,th:28,sh:98,ua:-108,fa:170,an:'hip',at:[120,132]}}),
+ skull_db:AF({eq:'db',props:BP_PROPS,a:{t:180,th:28,sh:98,ua:-100,fa:-95,an:'hip',at:[120,132]},b:{t:180,th:28,sh:98,ua:-108,fa:170,an:'hip',at:[120,132]}}),
+ kickback_db:AF({eq:'db',one:1,props:[['bench',60,128,80,0]],a:{t:-14,th:96,sh:86,ua:170,fa:90,ua2:90,fa2:90,at:[56,180]},b:{t:-14,th:96,sh:86,ua:172,fa:178,ua2:90,fa2:90,at:[56,180]}}),
+ kickback_cable:AF({eq:'handle',one:1,props:[['tower',176]],a:{t:-30,th:100,sh:84,ua:165,fa:90,ua2:90,fa2:90,at:[100,180]},b:{t:-30,th:100,sh:84,ua:168,fa:170,ua2:90,fa2:90,at:[100,180]},over:[['cable',176,150,'hand']]}),
+ stepup_db:AF({eq:'db',props:[['box',96,166,56]],a:{t:-84,th:8,sh:96,th2:96,sh2:96,ua:90,fa:90,an:'foot',at:[124,166]},b:{t:-90,th:90,sh:90,th2:110,sh2:150,ft2:120,ua:90,fa:90,an:'foot',at:[124,166]}}),
+ stepup_bw:AF({props:[['box',96,166,56]],a:{t:-84,th:8,sh:96,th2:96,sh2:96,ua:110,fa:60,an:'foot',at:[124,166]},b:{t:-90,th:90,sh:90,th2:110,sh2:150,ft2:120,ua:110,fa:60,an:'foot',at:[124,166]}}),
+ wallsit:AF({props:[['box',30,20,8]],a:{t:-90,th:0,sh:90,ua:90,fa:90,hn:90,an:'foot',at:[124,180]},b:{t:-90,th:2,sh:92,ua:90,fa:90,hn:90,an:'foot',at:[124,180]},per:3200}),
+ pistol_bw:AF({a:{t:-90,th:90,sh:90,th2:75,sh2:75,ft2:-10,ua:0,fa:0,an:'foot',at:[96,180]},b:{t:-50,th:12,sh:116,th2:-8,sh2:-6,ft2:-80,ua:-5,fa:-5,an:'foot',at:[96,180]}}),
+ nordic_bw:AF({props:[['mat',40,120],['pad','ank',5]],a:{t:-90,th:90,sh:180,ft:180,ua:110,fa:40,an:'knee',at:[100,174]},b:{t:-58,th:122,sh:180,ft:180,ua:60,fa:20,an:'knee',at:[100,174]}}),
+ sidelunge_db:AF({view:'front',eq:'db',a:{a:3,l:12,kb:0},b:{a:3,lL:8,lR:42,kb:24}}),
+ sidelunge_bw:AF({view:'front',a:{a:60,eb:70,l:12,kb:0},b:{a:60,eb:70,lL:8,lR:42,kb:24}}),
+ kickback_glute_cable:AF({eq:'handle',props:[['tower',176]],a:{t:-70,th:92,sh:92,th2:95,sh2:95,ua:10,fa:20,at:[110,180]},b:{t:-62,th:92,sh:92,th2:150,sh2:160,ua:10,fa:20,at:[110,180]},over:[['cable',176,178,'ank2']]}),
+ donkey_bw:AF({props:[['mat',30,150]],a:Object.assign({},QUAD,{th2:88,sh2:0}),b:Object.assign({},QUAD,{th2:-10,sh2:-85,ft2:-170})}),
+ sideplank_bw:AF({props:[['mat',20,170]],a:{t:192,th:10,sh:10,ft:80,ua:90,fa:180,hn:180,ua2:-95,fa2:-95,an:'foot',at:[172,176]},b:{t:188,th:6,sh:6,ft:80,ua:90,fa:180,hn:180,ua2:-95,fa2:-95,an:'foot',at:[172,176]},per:3200}),
+ russian_db:AF({view:'front',eq:'db',props:[['mat',40,120]],a:{aL:70,aR:-10,eb:20,l:20,seat:1,hy:150,ground:false},b:{aL:-10,aR:70,eb:20,l:20,seat:1,hy:150,ground:false}}),
+ russian_bw:AF({view:'front',props:[['mat',40,120]],a:{aL:70,aR:-10,eb:20,l:20,seat:1,hy:150,ground:false},b:{aL:-10,aR:70,eb:20,l:20,seat:1,hy:150,ground:false}}),
+ bicycle_bw:AF({props:[['mat',20,170]],a:Object.assign({},LIE,{t:200,th:-55,sh:0,th2:-12,sh2:-10,ft:-80,ft2:-10,ru:150,rf:-160}),b:Object.assign({},LIE,{t:200,th:-12,sh:-10,th2:-55,sh2:0,ft:-10,ft2:-80,ru:150,rf:-160})}),
+ deadbug_bw:AF({props:[['mat',20,170]],a:Object.assign({},LIE,{th:-90,sh:0,ft:-90,ua:-90,fa:-90}),b:Object.assign({},LIE,{th:-90,sh:0,ft:-90,th2:-6,sh2:-6,ft2:-80,ua:-90,fa:-90,ua2:184,fa2:184})}),
+ birddog_bw:AF({props:[['mat',30,150]],a:Object.assign({},QUAD),b:Object.assign({},QUAD,{ua2:184,fa2:184,th2:-4,sh2:-4,ft2:80})}),
+ hollow_bw:AF({props:[['mat',20,170]],a:Object.assign({},LIE,{t:198,th:-14,sh:-14,ft:-60,ua:198,fa:198}),b:Object.assign({},LIE,{t:202,th:-18,sh:-18,ft:-60,ua:202,fa:202}),per:3200}),
+ abwheel:AF({eq:'db',props:[['mat',60,120]],a:{t:-45,th:85,sh:0,ft:0,ua:95,fa:95,an:'knee',at:[130,174]},b:{t:-172,th:140,sh:0,ft:0,ua:-176,fa:-176,an:'knee',at:[130,174]}}),
+ climber_bw:AF({props:[['mat',30,150]],a:{t:192,th:12,sh:12,ft:60,th2:140,sh2:60,ft2:60,ua:90,fa:90,hn:0,an:'hand',at:[62,173]},b:{t:192,th:140,sh:60,ft:60,th2:12,sh2:12,ft2:60,ua:90,fa:90,hn:0,an:'hand',at:[62,173]},per:900}),
+ burpee_bw:AF({a:{t:-40,th:-5,sh:118,ft:0,ua:85,fa:90,hn:0,an:'toe',at:[118,180]},b:{t:186,th:6,sh:6,ft:60,ua:90,fa:90,hn:0,an:'toe',at:[164,180]},per:1600}),
+ jumpingjack:AF({view:'front',a:{a:6,l:4},b:{a:165,eb:0,l:24},per:1000}),
+ jumprope:AF({a:{t:-90,th:92,sh:88,ft:0,ua:100,fa:20,at:[100,180]},b:{t:-90,th:92,sh:88,ft:30,ua:100,fa:20,at:[100,170]},per:600}),
+ run:AF({a:{t:-80,th:40,sh:110,th2:120,sh2:180,ft2:150,ua:130,fa:-60,ua2:40,fa2:-40,an:'hip',at:[100,100]},b:{t:-80,th:120,sh:180,ft:150,th2:40,sh2:110,ua:40,fa:-40,ua2:130,fa2:-60,an:'hip',at:[100,100]},per:800}),
+ walk:AF({a:{t:-90,th:70,sh:95,th2:110,sh2:100,ua:105,fa:80,ua2:75,fa2:70,an:'hip',at:[100,100]},b:{t:-90,th:110,sh:100,th2:70,sh2:95,ua:75,fa:70,ua2:105,fa2:80,an:'hip',at:[100,100]},per:1400}),
+ bike:AF({props:[['seat',72,104,30],['bars',136,92]],a:{t:-60,th:20,sh:110,th2:-30,sh2:70,ua:35,fa:15,an:'hip',at:[86,100]},b:{t:-60,th:-30,sh:70,th2:20,sh2:110,ua:35,fa:15,an:'hip',at:[86,100]},per:1000}),
+ rower:AF({eq:'handle',props:[['mat',20,170]],a:{t:-62,th:-58,sh:62,ft:-70,ua:10,fa:10,an:'hip',at:[96,164]},b:{t:-112,th:-2,sh:0,ft:-80,ua:160,fa:0,an:'hip',at:[60,164]},per:2200}),
+ catcow:AF({props:[['mat',30,150]],a:Object.assign({},QUAD,{t:176}),b:Object.assign({},QUAD,{t:190}),per:3000}),
+ childpose:AF({props:[['mat',20,170]],a:{t:18,th:22,sh:180,ft:180,ua:2,fa:2,an:'knee',at:[96,176]},b:{t:16,th:24,sh:180,ft:180,ua:0,fa:0,an:'knee',at:[96,176]},per:3400}),
+ pigeon:AF({props:[['mat',20,170]],a:{t:-80,th:10,sh:170,ft:180,th2:178,sh2:180,ft2:100,ua:95,fa:90,an:'hip',at:[96,164]},b:{t:-20,th:10,sh:170,ft:180,th2:178,sh2:180,ft2:100,ua:30,fa:20,an:'hip',at:[96,164]},per:3400}),
+ backbend:AF({props:[['mat',20,170]],a:{t:160,th:40,sh:100,ft:0,ua:110,fa:110,hn:180,an:'foot',at:[150,180]},b:{t:150,th:30,sh:105,ft:0,ua:100,fa:100,hn:180,an:'foot',at:[150,180]},per:3200}),
+ dislocate_band:AF({view:'front',eq:'handle',a:{a:30,l:8},b:{a:170,l:8},over:[['link','hand','hand2']],per:2400}),
+ deepsquat:AF({a:Object.assign({},SQUAT_B,{ua:-5,fa:-5,t:-60}),b:Object.assign({},SQUAT_B,{ua:-8,fa:-8,t:-56}),per:3200}),
+ frontlever:AF({props:[['bar',20,28,180]],a:{t:180,th:0,sh:0,ft:0,ua:-125,fa:-125,an:'hand',at:[70,28]},b:{t:184,th:4,sh:4,ft:0,ua:-128,fa:-128,an:'hand',at:[70,28]},per:3200}),
+ planche_bw:AF({props:[['mat',30,150]],a:{t:192,th:12,sh:12,ft:60,ua:90,fa:90,hn:0,an:'hand',at:[72,173]},b:{t:192,th:12,sh:12,ft:60,ua:70,fa:70,hn:0,an:'hand',at:[72,173]},per:3000}),
+ invrow_bar:AF({props:[['bar',20,118,180]],a:{t:-165,th:15,sh:15,ft:-70,ua:-60,fa:-60,an:'hand',at:[80,118]},b:{t:-165,th:15,sh:15,ft:-70,ua:150,fa:-60,an:'hand',at:[80,118]}}),
+ goodmorning_bb:AF({eq:'bb',a:Object.assign({},RDL_A,ARMS.backBar),b:Object.assign({},RDL_B,ARMS.backBar)}),
+ cablecurl_preacher:AF({eq:'ez',props:[['seat',60,134,40],['pad','elb',6]],a:{t:-80,th:0,sh:90,ua:40,fa:45,an:'hip',at:[78,130]},b:{t:-80,th:0,sh:90,ua:40,fa:-80,an:'hip',at:[78,130]}}),
+});
+/*ANIMLIB2-END*/
 </script>
 <script>
 {
@@ -876,10 +981,10 @@ const MORE_EX=[
  ['Hamstring drills','Mobility','time','hamstring drill, hamstring stretch'],
 ];
 const BUILT_TPL=[
- ['Upper A · Back, chest, core',[['Lat pulldown',3,'10-12'],['Seated cable row',3,'10-12'],['Face pull',3,'12-15'],['Chest fly',3,'12-15'],['Machine chest press',3,'8-12'],['Cable crunch',3,'12-15'],['Dead hang',3,'20-30']]],
- ['Lower A · Quads, glutes',[['Bulgarian split squat',3,'8-12'],['Leg curl',3,'10-12'],['Elevated squat',3,'8-12'],['Curtsy squat',3,'10-12'],['Smith reverse lunge',3,'10-12'],['Sumo squat',3,'10-12']]],
- ['Upper B · Shoulders, arms, core',[['Single-arm lat pulldown',3,'10-12'],['Low row',3,'10-12'],['Lateral raise',3,'12-15'],['Shoulder press',3,'8-12'],['Incline chest press',3,'8-12'],['Bicep curl',3,'10-12'],['Tricep pushdown',3,'10-12'],['Forearm training',3,'12-15'],['Face pull',3,'12-15'],['Core work',3,'12-15'],['Dead hang',3,'20-30']]],
- ['Lower B · Hamstrings, glutes',[['Hip thrust',3,'8-12'],['Romanian deadlift',3,'8-12'],['Leg curl',3,'10-12'],['Back extension',3,'12-15'],['Leg extension',3,'12-15'],['Hip abduction',3,'15-20'],['Hip adduction',3,'15-20']]],
+ ['Upper Body: Back & Chest',[['Lat pulldown',3,'10-12'],['Seated cable row',3,'10-12'],['Face pull',3,'12-15'],['Chest fly',3,'12-15'],['Machine chest press',3,'8-12'],['Cable crunch',3,'12-15'],['Dead hang',3,'20-30']]],
+ ['Lower Body: Quads & Glutes',[['Bulgarian split squat',3,'8-12'],['Leg curl',3,'10-12'],['Elevated squat',3,'8-12'],['Curtsy squat',3,'10-12'],['Smith reverse lunge',3,'10-12'],['Sumo squat',3,'10-12']]],
+ ['Upper Body: Shoulders & Arms',[['Single-arm lat pulldown',3,'10-12'],['Low row',3,'10-12'],['Lateral raise',3,'12-15'],['Shoulder press',3,'8-12'],['Incline chest press',3,'8-12'],['Bicep curl',3,'10-12'],['Tricep pushdown',3,'10-12'],['Forearm training',3,'12-15'],['Face pull',3,'12-15'],['Core work',3,'12-15'],['Dead hang',3,'20-30']]],
+ ['Lower Body: Hamstrings & Glutes',[['Hip thrust',3,'8-12'],['Romanian deadlift',3,'8-12'],['Leg curl',3,'10-12'],['Back extension',3,'12-15'],['Leg extension',3,'12-15'],['Hip abduction',3,'15-20'],['Hip adduction',3,'15-20']]],
 ];
 const mkEx=([name,group,type,al])=>({id:uid(),name,group,type,aliases:al.split(',').map(x=>x.trim()).filter(Boolean)});
 function findExact(list,name){const n=normName(name);return list.find(e=>normName(e.name)===n||(e.aliases||[]).some(a=>normName(a)===n))}
@@ -905,7 +1010,7 @@ const mkM=()=>DEFAULT_M.map(([name,kind,al])=>({id:uid(),name,kind,aliases:al.sp
 const DEF_SETTINGS={name:'SkillSet',protPerKg:'1.6',menuNo:{},sex:null,age:null,heightCm:null,activity:null,unit:'kg',lunit:'cm',step:2.5,rest:90,autoRest:true,confirm:true,lang:'en-US',theme:'light',accent:'#ff5a36',calT:null,protT:null,protMax:null,goal:null};
 function defaultState(){
   const d={v:3,settings:Object.assign({},DEF_SETTINGS),exercises:DEFAULT_EX.map(mkEx),measures:mkM(),templates:[],workouts:{},food:{},body:{}};
-  seedV3(d);d.v4=true;return d;
+  seedV3(d);d.v4=true;d.v6=true;return d;
 }
 function upgrade(d){
   d.settings=Object.assign({},DEF_SETTINGS,d.settings||{});
@@ -915,6 +1020,7 @@ function upgrade(d){
   if(!Array.isArray(d.exercises))d.exercises=DEFAULT_EX.map(mkEx);
   if(d.settings.name==='Lift Log')d.settings.name='SkillSet';
   if(!d.seed3)seedV3(d);
+  if(!d.v6){const RN={'Upper A · Back, chest, core':'Upper Body: Back & Chest','Lower A · Quads, glutes':'Lower Body: Quads & Glutes','Upper B · Shoulders, arms, core':'Upper Body: Shoulders & Arms','Lower B · Hamstrings, glutes':'Lower Body: Hamstrings & Glutes'};(d.templates||[]).forEach(t=>{if(RN[t.name])t.name=RN[t.name]});d.v6=true}
   if(!d.v4){if(d.settings.theme==='auto')d.settings.theme='light';d.v4=true}
   d.v=4;return d;
 }
@@ -925,7 +1031,7 @@ let storageOK=true;
 const wasV=S&&S.v;
 S=(!S||!S.exercises)?defaultState():upgrade(S);
 if(wasV!==4)save();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false;toast('Could not save on this device. Export a backup.')}}
+function save(){if(typeof queueCelebrate==='function')queueCelebrate();try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false;toast('Could not save on this device. Export a backup.')}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 let curDate=todayS(), tab='today', seg='workout', progSeg='charts', progKey=null, openHist=null, lastEx=null, libPlace='all';
@@ -956,6 +1062,7 @@ function setText(st){
   if(st.s)parts.push(fmtSec(st.s));
   if(st.r!=null)parts.push(st.r+' reps');
   if(st.w)parts.push(fmtW(st.w));
+  if(st.km)parts.push(st.km+' km');
   return parts.join(' × ')||'empty set';
 }
 const foodTot=d=>(S.food[d]||[]).reduce((a,f)=>({cal:a.cal+(f.cal||0),p:a.p+(f.p||0)}),{cal:0,p:0});
@@ -1002,6 +1109,89 @@ function drawCal(){
 }
 
 /* ---------- LOG ---------- */
+/* ---------- streaks ---------- */
+const MS_DAYS=[3,7,14,30,60,100,180,365], MS_WEEKS=[2,4,8,12,26,52];
+const addDays=(ds,n)=>{const d=parseD(ds);d.setDate(d.getDate()+n);return dstr(d)};
+function dayRule(kind){
+  const st=S.settings;
+  if(kind==='log')return {ok:d=>hasFood(d),need:null};
+  if(kind==='prot')return {ok:d=>hasFood(d)&&!!st.protT&&foodTot(d).p>=st.protT,need:st.protT?null:'protein'};
+  if(kind==='cal')return {ok:d=>hasFood(d)&&!!st.calT&&(st.goal==='muscle'?foodTot(d).cal>=st.calT:foodTot(d).cal<=st.calT),need:st.calT?null:'calories'};
+}
+function dayStreak(kind){
+  const r=dayRule(kind),today=todayS();
+  const ds=Object.keys(S.food).filter(hasFood).sort();
+  const res={cur:0,best:0,today:r.ok(today),passWeek:null,days:{},need:r.need};
+  if(r.need||!ds.length)return res;
+  let run=0,passUsed=new Set();
+  for(let d=ds[0];d<=today;d=addDays(d,1)){
+    const wk=weekOf(d);
+    if(r.ok(d)){run++;res.days[d]='y'}
+    else if(d===today){res.days[d]='t'}
+    else if(run>0&&!passUsed.has(wk)){passUsed.add(wk);res.days[d]='p'}
+    else{run=0;res.days[d]='n'}
+    res.best=Math.max(res.best,run);
+  }
+  res.cur=run;res.passUsedNow=passUsed.has(weekOf(today));return res;
+}
+function weekCounts(){const c={};for(const d of Object.keys(S.workouts))if(hasWorkout(d)){const w=weekOf(d);c[w]=(c[w]||0)+1}return c}
+function trainStreak(){
+  const goal=S.settings.weekGoal,c=weekCounts(),thisW=weekOf(todayS());
+  const res={cur:0,best:0,goal,thisN:c[thisW]||0,weeks:c,need:goal?null:'goal'};
+  const ws=Object.keys(c).sort();if(!goal||!ws.length)return res;
+  let run=0;
+  for(let w=ws[0];w<thisW;w=addDays(w,7)){if((c[w]||0)>=goal)run++;else run=0;res.best=Math.max(res.best,run)}
+  res.prev=run;if(res.thisN>=goal)run++;
+  res.cur=run;res.best=Math.max(res.best,run);return res;
+}
+function allStreaks(){return {train:trainStreak(),log:dayStreak('log'),prot:dayStreak('prot'),cal:dayStreak('cal')}}
+const STK=[['train','🏋️','Training weeks','week','training'],['log','📝','Food logging','day','food logging'],['prot','💪','Protein goal','day','protein'],['cal','🎯','Calorie target','day','calorie']];
+const adj=(n,u)=>n+'-'+u;
+const plural=(n,u)=>n+' '+u+(n===1?'':'s');
+function milestones(k){return k==='train'?MS_WEEKS:MS_DAYS}
+function topMs(k,best){let m=0;for(const x of milestones(k))if(best>=x)m=x;return m}
+/* celebrate a newly reached milestone (checked after every save) */
+var celebT=null;
+function queueCelebrate(){clearTimeout(celebT);celebT=setTimeout(checkCelebrate,600)}
+function checkCelebrate(){
+  if(!S.onboarded||!$('#sheetWrap').classList.contains('hidden')||!$('#onb').classList.contains('hidden'))return;
+  const a=allStreaks();
+  if(!S.celebrated){S.celebrated={};for(const [k] of STK)S.celebrated[k]=topMs(k,a[k].best);save();return}
+  for(const [k,e,l,u,sn] of STK){const m=topMs(k,a[k].cur);if(m>(S.celebrated[k]||0)){S.celebrated[k]=m;save();
+    openSheet(`<div class="celeb"><div class="burst">${['🎉','✨','🔥','⭐','💪','🎊'].map((x,i)=>`<span style="--i:${i}">${x}</span>`).join('')}</div><div class="cbig">${e}</div><h2>${plural(m,u)}!</h2><p class="mute">New badge: <b>${adj(m,u)} ${sn} streak</b>. Keep going.</p><button class="btn acc" data-act="close" style="width:100%;margin-top:14px">Nice</button></div>`);return}}
+}
+/* Today reminder line */
+function streakNudge(){
+  if(curDate!==todayS())return '';
+  const a=allStreaks(),lines=[];const t=a.train;
+  if(t.goal){const left=t.goal-t.thisN,dleft=7-((new Date().getDay()+6)%7);
+    if(left<=0)lines.push(`🔥 Weekly goal done. Training streak: <b>${plural(t.cur,'week')}</b>.`);
+    else lines.push(`🏋️ ${plural(left,'more workout')} by Sunday${t.prev?` to keep your <b>${adj(t.prev,'week')}</b> training streak`:' to start a training streak'}${left>dleft?' (more than days left)':''}.`);}
+  else lines.push('🏋️ Set a weekly workout goal to start a training streak.');
+  const l=a.log,p=a.prot;
+  if(!l.today&&l.cur>0)lines.push(`📝 Log food today to keep your <b>${adj(l.cur,'day')}</b> logging streak.`);
+  else if(!p.need&&!p.today&&p.cur>0){const need=Math.max(0,Math.ceil(S.settings.protT-foodTot(todayS()).p));lines.push(`💪 ${need} g more protein today keeps your <b>${adj(p.cur,'day')}</b> protein streak.`)}
+  return `<button class="card nudge" data-act="goStreaks">${lines.map(x=>`<div>${x}</div>`).join('')}<span class="small mute">See streaks ›</span></button>`;
+}
+/* Progress › Streaks */
+function renderStreaks(){
+  const a=allStreaks(),today=todayS(),st=S.settings;
+  const dayDots=r=>{let h='';for(let i=13;i>=0;i--){const d=addDays(today,-i);const v=r.days[d]||(d===today?'t':'n');h+=`<i class="dot ${v}" title="${esc(shortDate(d))}"></i>`}return `<div class="dots">${h}</div><div class="dleg"><span><i class="dot y"></i>done</span><span><i class="dot p"></i>free pass</span><span><i class="dot n"></i>missed</span><span><i class="dot t"></i>today</span></div>`};
+  const rule={log:'Any food logged that day.',prot:`Protein at or above your minimum (${st.protT?num(st.protT)+' g':'not set'}).`,cal:`Food logged and calories ${st.goal==='muscle'?'at or above':'at or under'} your target (${st.calT?num(st.calT)+' kcal':'not set'}).`};
+  const card=([k,e,l,u])=>{const r=a[k];
+    if(k==='train'){
+      const wk=[];{let w=weekOf(today);for(let i=11;i>=0;i--)wk.push(addDays(w,-7*i))}
+      const mx=Math.max((r.goal||1)*1.3,...wk.map(w=>(r.weeks[w]||0)*1.15));
+      return `<div class="card stk"><div class="sh"><span class="se">${e}</span><div><b>${l}</b><div class="small mute">${r.goal?`Weeks in a row with at least ${plural(r.goal,'workout')}. Rest days never break it.`:'Weeks in a row hitting your weekly workout goal.'}</div></div></div>
+      ${r.goal?`<div class="snum"><b>${r.cur}</b><span>${r.cur===1?'week':'weeks'} now</span><em>Best: ${plural(r.best,'week')}</em></div>
+      <div class="wbars">${wk.map((w,i)=>{const n=r.weeks[w]||0;const h=n/mx*100;return `<div class="${n>=r.goal?'ok':''}${i===11?' now':''}"><i style="height:${h}%"></i><span style="bottom:calc(${h}% + 2px)">${n||''}</span></div>`}).join('')}<b class="gl" style="bottom:${r.goal/mx*100}%"></b></div><div class="small mute" style="margin-top:6px">Last 12 weeks · this week: ${r.thisN} of ${r.goal}</div>`:''}
+      <div class="small mute" style="margin:12px 0 6px">${r.goal?'Weekly goal':'Choose your weekly workout goal to start:'}</div><div class="row" style="gap:6px;flex-wrap:wrap">${[1,2,3,4,5,6,7].map(n=>`<button class="chip${r.goal===n?' on':''}" data-act="weekGoal" data-n="${n}">${n}</button>`).join('')}</div></div>`}
+    return `<div class="card stk"><div class="sh"><span class="se">${e}</span><div><b>${l}</b><div class="small mute">${rule[k]} One missed day a week is forgiven.</div></div></div>
+      ${r.need?`<div class="mute" style="margin-top:10px">Set a daily ${r.need} target to start this streak.</div><button class="btn sm" data-act="goSet" data-to="foodSec" style="margin-top:8px">Set targets</button>`:
+      `<div class="snum"><b>${r.cur}</b><span>${r.cur===1?'day':'days'} now</span><em>Best: ${plural(r.best,'day')}</em></div>${dayDots(r)}<div class="small" style="margin-top:8px;color:var(--mute)">Free pass this week: <b style="color:var(--ink)">${r.passUsedNow?'used':'available'}</b></div>`}</div>`};
+  const badges=STK.map(([k,e,l,u])=>{const best=a[k].best;return `<div class="bgrp"><div class="small" style="font-weight:700;margin-bottom:8px">${e} ${l}</div><div class="badges">${milestones(k).map(m=>`<div class="badge${best>=m?' on':''}"><b>${m}</b><span>${u==='week'?'wk':'d'}</span></div>`).join('')}</div></div>`}).join('');
+  $('#progIn').innerHTML=STK.map(card).join('')+`<div class="card"><h2 style="margin:0 0 4px">Badges</h2><div class="small mute" style="margin-bottom:12px">Earned from your best streaks.</div>${badges}</div>`;
+}
 function renderLog(){render()}
 function lastPerformance(exId,before){
   const ds=Object.keys(S.workouts).filter(d=>d<before).sort().reverse();
@@ -1029,17 +1219,83 @@ function protBar(val,min,max){
   const note=val<min?`${num(min-val)} g to reach your minimum`:max&&val>max?`${num(val-max)} g above your range`:'In your range';
   return `<div class="tg"><div class="tl"><b>Protein</b><span><b class="big2">${num(val)}</b> / ${num(min)}${max?'–'+num(max):''} g</span></div><div class="track" style="position:relative"><i style="width:${pct}%"></i>${max?`<span style="position:absolute;top:0;bottom:0;left:${mpct}%;width:2px;background:var(--card)"></span>`:''}</div><div class="small mute">${note}</div></div>`;
 }
+/* ---------- food pictures (emoji) and meal sections ---------- */
+const FEMO=[
+ // [emoji, group, keywords...]. First match wins: dishes and sweets come before single ingredients.
+ // Keywords of 4 letters or fewer must start a word; longer ones can appear anywhere.
+ ['🍆','v','eggplant','badimcan','aubergine'],
+ ['🍫','s','chocolate','sokolad'],['🍦','s','ice cream','dondurma'],['🍰','s','cake',' tort ','pastry'],['🥧','s','paxlava','baklava','pie '],['🥮','s','sekerbura','qogal','cookie','biscuit','pechenye'],
+ ['🍬','s','sugar','seker','candy','konfet'],['🍯','s','honey',' bal ','jam','murebbe'],
+ ['🥤','b','cola','soda','fanta','sprite','lemonade','limonad'],
+ ['🍚','g','plov','pilaf'],['🫑','v','dolma'],['🥟','g','dusbere','xengel','dumpling','manti','gurze','pelmeni'],['🫓','g','qutab'],
+ ['🍲','g','soup','sorba','piti','bozbash','dovga','stew','bugl','borsch'],
+ ['🥗','v','salad','salat'],
+ ['🍢','p','kebab','kabab','lula','tike','shashlik','sasliq'],['🌯','p','doner','shawarma','wrap'],
+ ['🍔','s','burger'],['🍕','s','pizza'],['🌭','p','sausage','kolbasa','hot dog','sosiska'],['🍝','g','pasta','spaghetti','makaron','noodle','eriste'],['🍟','s','fries','chips'],
+ ['🍳','p','fried egg','omelet','omlet','scrambled','kuku','cigirtma','menemen'],
+ ['🥚','p','egg','yumurta'],
+ ['🥤','d','protein shake','whey','smoothie','shake','protein powder'],
+ ['🧈','f','peanut butter','butter','ghee','kere yagi'],
+ ['🫒','f','olive','zeytun'],
+ ['🐟','p','fish','baliq','sturgeon','nere','salmon','qizilbaliq','tuna','kutum','sardine','mackerel','cod','shrimp','krevet'],
+ ['🧀','d','cheese','pendir','motal','mozzarella','feta','brynza'],
+ ['🥣','d','yogurt','yoghurt','qatiq','suzme','kesmik','cottage','tvorog','curd','qaymaq','cream'],
+ ['🥛','d','milk','sud','kefir','ayran'],
+ ['🍗','p','chicken','toyuq','turkey','hind qusu','cuce'],
+ ['🥩','p','beef','mal eti','steak','lamb','quzu','qoyun','veal','dana','qovurma','meat','et'],
+ ['🫗','f','oil','yagi'],
+ ['🥣','g','oat','porridge','siyiq','muesli','granola','cereal','corn flake','buckwheat','qarabasaq','bulgur','bulqur','couscous','kuskus','semolina','quinoa'],
+ ['🍚','g','rice','duyu'],
+ ['🫓','g','lavash','lavas','pita','flatbread','tortilla','yuxa','tendir'],
+ ['🥐','s','croissant'],['🍞','g','bread','corek','toast','bun','sandwich'],
+ ['🫛','v','green bean','yasil lobya','green peas','peas','yasil noxud'],
+ ['🫘','g','lentil','merci','chickpea','noxud','beans','lobya','paxla','hummus','humus'],
+ ['🥔','v','potato','kartof'],
+ ['🍄','v','mushroom','gobelek'],
+ ['🥬','v','spinach','ispanaq','cabbage','kelem','lettuce','kahi'],
+ ['🌿','v','greens','goyerti','herb','dill','parsley','cilantro','keselek'],
+ ['🍅','v','tomato','pomidor'],['🥒','v','cucumber','xiyar','zucchini','courgette','kabacok'],['🥕','v','carrot','yerkoku'],['🥦','v','broccoli','cauliflower','gul kelem'],['🌽','v','corn','qargidali'],['🧅','v','onion','sogan'],['🫑','v','pepper','bibar'],['🎃','v','pumpkin','balqabaq'],
+ ['🍎','r','apple','alma'],['🍐','r','pear','armud'],['🍊','r','orange','portagal','mandarin','naringi','persimmon','xurma'],['🍌','r','banana','banan'],
+ ['🌴','r','dates','date ','finik'],['🍇','r','grape','uzum','fig','encir','raisin','kismis'],['🍓','r','strawberr','ciyelek'],['🫐','r','blueberr','berr'],['🍉','r','watermelon','qarpiz'],['🍈','r','melon','yemis'],
+ ['🍒','r','cherr','albali','gilas','pomegranate','nar'],['🍑','r','peach','saftali','apricot','erik'],['🥝','r','kiwi'],['🍍','r','pineapple','ananas'],['🥭','r','mango'],['🍋','r','lemon','limon'],
+ ['🥜','f','walnut','hazelnut','nut','qoz','findiq','badam','almond','peanut','fistiq','cashew','pistachio','seed','tum'],
+ ['🧃','b','juice','sire','compote','kompot'],['☕','b','coffee','qehve','latte','cappuccino','espresso'],['🍵','b','tea','cay'],['🍷','b','wine','sherab'],['🍺','b','beer','pivo'],
+];
+const FEMO_BG={p:'#ffe7df',d:'#e3efff',f:'#fff3cc',g:'#fbecd5',v:'#e1f5e4',r:'#ffe3ec',s:'#efe6ff',b:'#dff6f7',x:'#eef1f7'};
+function foodEmoji(name){
+  const t=' '+normName(tr(String(name||'').toLowerCase()))+' ';
+  for(const [e,g,...ks] of FEMO)for(const k of ks)if(t.includes(k.length<=4?' '+k:k))return [e,g];
+  return ['🍽️','x'];
+}
+function foodTile(name,size){const [e,g]=foodEmoji(name);return `<span class="ftile" style="--tb:${FEMO_BG[g]};${size?`width:${size}px;height:${size}px;font-size:${Math.round(size*0.55)}px`:''}" aria-hidden="true">${e}</span>`}
+const MEALS=[['b','Breakfast','🌅'],['l','Lunch','☀️'],['d','Dinner','🌙'],['s','Snacks','🍎']];
+function mealNow(){const h=new Date().getHours();return h>=5&&h<11?'b':h>=11&&h<16?'l':h>=16&&h<22?'d':'s'}
+let mealPick=null;
+function mealChips(cur){return `<div class="small mute" style="margin:2px 0 6px">Meal</div><div class="scroll-x" style="margin-bottom:12px">${MEALS.map(([k,l,e])=>`<button class="chip${cur===k?' on':''}" data-act="mealPick" data-k="${k}">${e} ${l}</button>`).join('')}</div>`}
+function foodRow(f){
+  const kc=f.cal!=null?`<b>${f.est?'≈ ':''}${num(f.cal)}</b> kcal`:'<span style="color:var(--bad)">no calories</span>';
+  const pr=f.p!=null?`<b>${+(+f.p).toFixed(1)}</b> g protein`:'';
+  const tag=f.est?'<span class="ftag est">estimate</span>':f.src==='label'?'<span class="ftag">label</span>':'';
+  return `<div class="frow"><button class="fbtn2" data-act="editFood" data-id="${f.id}">${foodTile(f.name)}<span class="fmain"><span class="fname">${esc(f.name||'Food')}</span><span class="fmeta">${kc}${pr?' · '+pr:''} ${tag}</span></span></button><button class="x" data-act="delFood" data-id="${f.id}" aria-label="Delete">×</button></div>`;
+}
+function mealCards(items){
+  const groups=MEALS.map(([k,l,e])=>[k,l,e,items.filter(f=>f.ml===k)]);
+  const loose=items.filter(f=>!MEALS.some(([k])=>k===f.ml));
+  const card=(k,l,e,its)=>{const kc=its.reduce((a,f)=>a+(f.cal||0),0),pp=its.reduce((a,f)=>a+(f.p||0),0);
+    return `<div class="card meal"><div class="mhead"><span class="memo">${e}</span><b>${l}</b><span class="msum">${its.length?`${num(kc)} kcal · ${num(pp)} g`:''}</span>${k?`<button class="madd" data-act="editFood" data-ml="${k}" aria-label="Add to ${l}">+</button>`:''}</div>${its.length?its.map(foodRow).join(''):`<div class="mempty">Nothing yet</div>`}</div>`};
+  return (loose.length?card('','Not sorted','🗂️',loose)+'<div class="small mute" style="margin:-4px 4px 12px">Tap an item to move it to a meal.</div>':'')+groups.map(([k,l,e,its])=>card(k,l,e,its)).join('');
+}
 function renderFood(){
   const items=S.food[curDate]||[];const t=foodTot(curDate);const st=S.settings;
   const targets=`<div class="card">${bar('Calories',t.cal,st.calT,'kcal')}${protBar(t.p,st.protT,st.protMax)}${!st.calT&&!st.protT?'<button class="btn sm" data-act="goSet" data-to="foodSec" style="margin-top:6px">Set daily targets</button>':''}</div>`;
-  const list=items.length?`<div class="card">${items.map(f=>`<div class="list-item"><button class="t fbtn" data-act="editFood" data-id="${f.id}">${esc(f.name||'Food')}<small>${f.cal!=null?num(f.cal)+' kcal':'no calories'}${f.p!=null?' · '+(+f.p.toFixed(1))+' g protein':''}</small></button><button class="x" data-act="delFood" data-id="${f.id}" aria-label="Delete">×</button></div>`).join('')}</div>`
-    :`<div class="card empty"><div class="big">Nothing eaten logged</div><div class="mute">Say or type the food with its numbers.</div><div class="hint">“oats 300 calories 10 protein”</div><div class="hint">“protein shake 120 kcal 24 g protein”</div></div>`;
-  $('#v-food').innerHTML=targets+list+`<div class="row"><button class="btn grow" data-act="editFood">+ Add food</button><button class="btn grow" data-act="menus">Menu ideas</button></div>`;
+  const list=items.length?mealCards(items)
+    :`<div class="card empty"><div class="big">Nothing eaten logged</div><div class="mute">Say or type what you ate. Add the numbers if you know them; otherwise the app estimates.</div><div class="hint">“2 eggs and a slice of bread”</div><div class="hint">“150 g chicken breast”</div><div class="hint">“chicken salad 450 calories 35 protein”</div></div>`;
+  $('#v-food').innerHTML=targets+list+`<div class="row"><button class="btn grow" data-act="editFood">+ Add food</button><button class="btn grow" data-act="scan">Scan barcode</button></div><div class="row" style="margin-top:8px"><button class="btn grow" data-act="menus">Menu ideas</button></div>`;
   $('#sumLine').textContent=items.length?`${items.length} items`:'';
 }
-function foodSheet(f){
-  const it=f||{name:'',cal:null,p:null};
-  openSheet(`<h2>${f?'Edit food':'Add food'}</h2>
+function foodSheet(f,ml){
+  const it=f||{name:'',cal:null,p:null};mealPick=f?(f.ml||null):(ml||mealNow());
+  openSheet(`<h2>${f?'Edit food':'Add food'}</h2>${mealChips(mealPick)}
   <label class="small mute">Food</label><input id="fName" value="${esc(it.name)}" placeholder="e.g. Chicken salad" style="margin-bottom:10px">
   <div class="g2"><div><label class="small mute">Calories (kcal)</label><input id="fCal" type="text" data-n="1" min="0" inputmode="decimal" step="any" value="${it.cal??''}"></div><div><label class="small mute">Protein (g)</label><input id="fP" type="text" data-n="1" min="0" inputmode="decimal" step="any" value="${it.p??''}"></div></div>
   <div class="row" style="margin-top:14px"><button class="btn grow" data-act="close">Cancel</button><button class="btn grow acc" data-act="saveFood" data-id="${f?f.id:''}">Save</button></div>`);
@@ -1155,9 +1411,7 @@ const FOODS=[
  ['hazelnuts','Hazelnuts','Fındıq','nut',15,'',94,2.3,''],
  ['almonds','Almonds','Badam','nut',15,'',87,3.2,''],
  ['olive','Olive oil','Zeytun yağı','fat',5,'tsp',44,0,''],
- ['sunflower','Sunflower oil','Günəbaxan yağı','fat',5,'tsp',44,0,''],
  ['ghee','Ghee','Əridilmiş kərə yağı','fat',5,'tsp',45,0,'dairy'],
- ['butter','Butter','Kərə yağı','fat',5,'tsp',36,0,'dairy'],
 ].map(([id,en,az,role,g,unit,kcal,p,tags,approx])=>({id,en,az,role,g,unit,kcal,p,tags:tags?tags.split(','):[],approx:!!approx}));
 const FOOD=Object.fromEntries(FOODS.map(f=>[f.id,f]));
 const fLabel=f=>`${f.en} (${f.az})${f.approx?' ≈':''}`;
@@ -1244,7 +1498,8 @@ function newMenus(which){
 function openMenus(){
   const t=menuTargets();
   if(!t){openSheet(`<h2>Menu ideas</h2><div class="small mute" style="margin-bottom:12px">Set a daily calorie target first, or fill in your profile so the app can work one out.</div><button class="btn acc" data-act="goSet" data-to="profSec" style="width:100%">Set up profile</button>`);return}
-  if(!S.menus||S.menus.K!==t.K||S.menus.P!==t.P)newMenus();
+  const stale=S.menus&&S.menus.days.some(day=>day.some(([,its])=>its.some(it=>!FOOD[it.id])));
+  if(!S.menus||stale||S.menus.K!==t.K||S.menus.P!==t.P)newMenus();
   const no=S.settings.menuNo||{};
   const chip=(k,l)=>`<button class="btn sm${no[k]?' acc':''}" data-act="menuNo" data-k="${k}">${no[k]?'✓ ':''}${l}</button>`;
   openSheet(`<h2>3-day menu ideas</h2>
@@ -1302,7 +1557,7 @@ function renderProg(){
   let stats=[],series=[],legend='',recent='',target=null,yFmt=v=>String(Math.round(v));
   if(kind==='ex'){
     const ex=exById(id);const ss=sessionsFor(id);
-    const isTime=ex.type==='time',hasW=ss.some(s=>s.top>0);
+    const isTime=ex.type==='time'||ex.type==='cardio',hasW=ss.some(s=>s.top>0);
     const best=k=>Math.max(...ss.map(s=>s[k]));
     stats=isTime?[[fmtSec(best('sec')),'Longest hold'],[ss.length,'Sessions']]:
       hasW?[[fmtW(best('top')),'Heaviest set'],[fmtW(Math.round(best('e1')*10)/10),'Est. 1-rep max'],[best('reps'),'Most reps in a set'],[ss.length,'Sessions']]:
@@ -1418,7 +1673,7 @@ function renderGym(sel){
   }
   prs.sort((a,b)=>a.d<b.d?1:-1);
   $('#progIn').innerHTML=`<div class="card">${sel}
-  <div class="stats"><div class="stat"><b>${cur.n}</b><span>Workouts this week</span></div><div class="stat"><b>${streak} wk</b><span>Streak (weeks with a workout)</span></div><div class="stat"><b>${fmtK(Number(toDisp(cur.vol))||0)} ${U()}</b><span>Volume this week</span></div><div class="stat"><b>${days.length}</b><span>Workouts in total</span></div></div></div>
+  <div class="stats"><div class="stat"><b>${cur.n}</b><span>Workouts this week</span></div>${S.settings.weekGoal?`<div class="stat"><b>${trainStreak().cur} wk</b><span>Training streak (${S.settings.weekGoal}+ a week)</span></div>`:`<div class="stat"><b>${streak} wk</b><span>Weeks in a row with a workout</span></div>`}<div class="stat"><b>${fmtK(Number(toDisp(cur.vol))||0)} ${U()}</b><span>Volume this week</span></div><div class="stat"><b>${days.length}</b><span>Workouts in total</span></div></div></div>
   <div class="card"><h3>Workouts per week</h3><div class="small mute">Last 12 weeks, this week in dark</div>${barChart(nVals,v=>v)}</div>
   <div class="card"><h3>Weekly volume (${U()})</h3><div class="small mute">Reps × weight, all exercises. Bodyweight and timed sets don't count.</div>${barChart(vVals,fmtK)}</div>
   <div class="card"><h3>Sets per muscle group</h3><div class="small mute">This week, with your average over the 4 weeks before</div>${gRows.length?gRows.map(r=>`<div class="hbar"><span>${esc(r.g)}</span><div class="tr"><i style="width:${r.now/gmax*100}%"></i></div><span class="small"><b>${r.now}</b> <span class="mute">avg ${+r.avg.toFixed(1)}</span></span></div>`).join(''):'<div class="small mute">No sets yet.</div>'}<div class="small mute" style="margin-top:6px">Groups come from each exercise's muscle group in Settings.</div></div>
@@ -1458,7 +1713,6 @@ function renderSet(){
     <div class="opt"><label for="o-rest">Rest length (seconds)</label><input id="o-rest" type="text" data-n="1" min="5" step="5" inputmode="numeric" data-num="rest" value="${st.rest}"></div>
   </div>
   <div class="card set-sec"><h2>Look</h2>
-    <div class="opt"><label for="o-name">App name</label><input id="o-name" type="text" data-txt="name" value="${esc(st.name)}" style="max-width:180px"></div>
     <div class="opt"><label>Theme</label>${seg('theme',[['auto','Auto'],['light','Light'],['dark','Dark']])}</div>
     <div class="opt" style="flex-wrap:wrap"><label>Accent colour</label><div class="sw">${ACCENTS.map(c=>`<button data-act="setv" data-k="accent" data-v="${c}" class="${st.accent===c?'on':''}" style="background:${c}" aria-label="Accent ${c}"></button>`).join('')}<input type="color" data-txt="accent" value="${st.accent}" aria-label="Custom colour" style="width:36px;height:36px;padding:0;border-radius:50%;overflow:hidden"></div></div>
   </div>
@@ -1471,11 +1725,9 @@ function renderSet(){
     ${ms.map(m=>`<div class="list-item"><div class="t">${esc(m.name)}<small>${m.kind==='weight'?'Weight':m.kind==='length'?'Tape measure':'Percent'}${m.aliases.length?' · '+esc(m.aliases.slice(0,4).join(', ')):''}</small></div><button class="btn sm" data-act="editM" data-id="${m.id}">Edit</button></div>`).join('')}
     <button class="btn sm acc" data-act="editM" style="margin-top:10px">+ New measurement</button>
   </div>
-  <div class="card set-sec"><h2>Exercises (${exs.length})</h2>
-    <div class="mute small" style="margin-bottom:8px">Nicknames are the words voice logging listens for, like “rdl” for Romanian deadlift.</div>
-    <div class="row" style="margin-bottom:8px"><input id="exSearch" type="search" placeholder="Search exercises" class="grow" style="width:auto"><button class="btn acc" data-act="editEx">+ New</button></div>
-    <div id="exList">${exs.map(e=>`<div class="list-item" data-name="${esc(normName(e.name+' '+e.aliases.join(' ')))}"><div class="t">${esc(e.name)}<small>${esc(e.group||'')}${e.aliases.length?' · '+esc(e.aliases.slice(0,4).join(', ')):''}</small></div><button class="btn sm" data-act="editEx" data-id="${e.id}">Edit</button></div>`).join('')}</div>
-    <button class="btn sm" data-act="editEx" style="margin-top:10px">+ New exercise</button>
+  <div class="card set-sec"><h2>Exercises</h2>
+    <div class="mute small" style="margin-bottom:10px">All ${CATALOG.length} built-in exercises are in Workouts › Exercise library. Add your own here; they appear under “My exercises”.</div>
+    <button class="btn acc" data-act="editEx" style="width:100%">+ Add an exercise</button>
   </div>
   <div class="card set-sec"><h2>Backup</h2>
     <div class="mute small" style="margin-bottom:10px">Your data lives only in this phone's Safari storage${storageOK?'':' (saving is failing right now)'}. Export a backup now and then and keep it in Files or iCloud Drive.</div>
@@ -1487,12 +1739,14 @@ function renderSet(){
 /* ---------- exercise catalog: body areas, equipment versions, how-to ---------- */
 const CATS=[
  ['Chest','#ff6b6b','bench_bb'],['Back','#4d7cfe','row_bb'],['Shoulders','#ff9f1c','ohp_db'],['Arms','#9b5cff','curl_db'],
- ['Legs','#13b89a','squat_bb'],['Glutes','#ff5fa2','hipthrust_bb'],['Core','#16b4d8','plank_bw'],['Mobility','#7ab648','frontsplit']];
+ ['Legs','#13b89a','squat_bb'],['Glutes','#ff5fa2','hipthrust_bb'],['Core','#16b4d8','plank_bw'],['Cardio','#f25c2a','run'],['Mobility','#7ab648','frontsplit'],['Skills','#6c5ce7','handstand']];
 const CATC=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
 /* equipment key: [label, place] place: gym | home | none */
 const EQ={barbell:['Barbell','gym'],smith:['Smith machine','gym'],machine:['Machine','gym'],cable:['Cable','gym'],bars:['Dip bars','gym'],
  dumbbell:['Dumbbells','home'],kettlebell:['Kettlebell','home'],band:['Resistance band','home'],bar:['Pull-up bar','home'],bench:['Bench','home'],
- bodyweight:['No equipment','none'],chair:['Chair or bench','none'],floor:['Floor','none'],knees:['On knees','none']};
+ bodyweight:['No equipment','none'],chair:['Chair or bench','none'],floor:['Floor','none'],knees:['On knees','none'],
+ box:['Box or step','home'],wall:['Wall','none'],wheel:['Ab wheel','home'],rope:['Jump rope','home'],outdoor:['Outdoors','none'],
+ treadmill:['Treadmill','gym'],bike:['Exercise bike','gym'],rower:['Rowing machine','gym'],stair:['Stair climber','gym'],elliptical:['Elliptical','gym']};
 const PLACES=[['all','All'],['gym','Gym'],['home','Home equipment'],['none','No equipment']];
 /* name, category, muscles, versions "eq:anim,eq:anim", steps (| separated), tip, aliases matched against old names */
 const CAT_RAW=[
@@ -1606,13 +1860,308 @@ const CAT_RAW=[
   'Kneel in a lunge, back knee on a pad.|Tuck the pelvis and squeeze the back glute.|Shift the hips gently forward.|Raise the arm on the kneeling side for more stretch.','Hold 30 to 60 seconds per side.'],
  ['Hamstring drills','Mobility','Hamstrings','floor:hamstring',
   'Sit with legs straight in front.|Lengthen the spine.|Hinge forward from the hips toward the toes.|Hold where you feel a stretch.','Lead with the chest, not the head.'],
+ ['Close-grip bench press','Chest','Triceps, inner chest','barbell:bench_bb,smith:bench_smith',
+  'Lie on the bench and grip the bar about shoulder-width.|Keep the elbows close to your sides.|Lower to the lower chest.|Press up to straight arms.','A narrower grip shifts work to the triceps.'],
+ ['Decline bench press','Chest','Lower chest, triceps','barbell:bench_bb,dumbbell:bench_db',
+  'Lock your legs into the decline bench.|Grip a little wider than shoulders.|Lower to the lower chest.|Press back up.','Use a spotter or a machine version if you train alone.'],
+ ['Incline push-up','Chest','Chest, triceps','bench:pushup_incline',
+  'Hands on a bench or sturdy table, body straight.|Lower your chest to the edge.|Push back up.|Keep the hips in line.','The higher the hands, the easier it is.'],
+ ['Diamond push-up','Arms','Triceps, inner chest','bodyweight:pushup_bw,knees:pushup_knee',
+  'Make a diamond shape with your thumbs and index fingers under your chest.|Body in a straight line.|Lower your chest to your hands.|Press up.','Elbows stay close to the body.'],
+ ['Dumbbell pullover','Chest','Chest, lats','dumbbell:pullover_db',
+  'Lie on a bench holding one dumbbell above your chest.|Keep a slight bend in the elbows.|Lower it back behind your head in an arc.|Pull it back over your chest.','Stop where you feel a stretch in the chest and lats.'],
+ ['T-bar row','Back','Mid back, lats','barbell:row_bb,machine:row_machine',
+  'Straddle the bar and hinge forward with a flat back.|Grip the handle.|Row it toward your chest.|Lower under control.','Keep the chest up as you pull.'],
+ ['Inverted row','Back','Upper back, biceps','bar:invrow_bar,smith:invrow_bar',
+  'Hang under a low bar or Smith bar, body straight, heels on the floor.|Pull your chest to the bar.|Squeeze the shoulder blades.|Lower slowly.','Bend the knees to make it easier.'],
+ ['Straight-arm pulldown','Back','Lats','cable:straightarm_cable,band:pulldown_band',
+  'Stand facing a high cable, arms straight in front.|Hinge slightly at the hips.|Pull the bar down to your thighs keeping arms straight.|Let it rise slowly.','Think of pushing the bar down with your lats.'],
+ ['Shrug','Back','Upper traps','dumbbell:shrug_db,barbell:shrug_bb',
+  'Stand tall holding weights at your sides.|Lift your shoulders straight up toward your ears.|Pause.|Lower slowly.','Don\'t roll the shoulders. Straight up and down.'],
+ ['Kettlebell swing','Glutes','Glutes, hamstrings, back','kettlebell:swing_kb,dumbbell:swing_kb',
+  'Stand with feet a bit wider than hips, bell in both hands.|Hinge and swing the bell back between your legs.|Snap the hips forward to swing it to chest height.|Let it fall and hinge again.','It\'s a hip snap, not an arm lift.'],
+ ['Cable pull-through','Glutes','Glutes, hamstrings','cable:pullthrough_cable,band:pullthrough_cable',
+  'Face away from a low cable, rope between your legs.|Hinge back with a flat back.|Drive the hips forward to stand tall.|Squeeze the glutes at the top.','Arms just hold on. The hips do the work.'],
+ ['Good morning','Legs','Hamstrings, lower back','barbell:goodmorning_bb,bodyweight:goodmorning_bw',
+  'Rest the bar on your upper back.|Soften the knees.|Push the hips back and lower the chest.|Stand back up with a flat back.','Use light weight and a slow pace.'],
+ ['Arnold press','Shoulders','Shoulders','dumbbell:ohp_db',
+  'Start with dumbbells at chest height, palms facing you.|Rotate the palms forward as you press up.|Finish with arms straight overhead.|Reverse the turn on the way down.','Smooth rotation, no jerking.'],
+ ['Upright row','Shoulders','Side shoulders, traps','dumbbell:uprow_db,barbell:uprow_bb,cable:uprow_db',
+  'Hold the weight in front of your thighs.|Lead with the elbows and lift to chest height.|Keep the weight close to your body.|Lower slowly.','Stop at chest height if your shoulders feel pinched.'],
+ ['Rear delt fly','Shoulders','Rear shoulders, upper back','dumbbell:reardelt_db,machine:reardelt_machine,cable:facepull_cable',
+  'Hinge forward with a flat back, weights hanging.|Slight bend in the elbows.|Raise the arms out to the sides.|Lower slowly.','Light weights and a squeeze at the top.'],
+ ['Front raise','Shoulders','Front shoulders','dumbbell:frontraise_db,cable:frontraise_cable,band:frontraise_db',
+  'Stand tall with weights in front of your thighs.|Raise straight arms forward to shoulder height.|Pause.|Lower slowly.','Avoid leaning back.'],
+ ['Pike push-up','Skills','Shoulders, triceps','bodyweight:pikepush_bw,box:pikepush_bw',
+  'Start in a push-up position, then walk your feet in so your hips are high.|Bend the elbows and lower your head toward the floor.|Press back up.|Keep the hips high the whole time.','Raise your feet on a box to make it harder.'],
+ ['Handstand','Skills','Shoulders, core, balance','wall:handstand,floor:handstand',
+  'Place hands shoulder-width on the floor near a wall.|Kick up one leg at a time.|Push the floor away, body straight.|Hold and breathe.','Learn with your belly facing the wall first.'],
+ ['Press to handstand','Skills','Shoulders, core, flexibility','floor:handstand',
+  'Start in a wide straddle with hands on the floor.|Shift your weight over your hands.|Lift the hips and slowly bring the legs up.|Join the legs at the top.','Build up with pike compressions and handstand holds.'],
+ ['Muscle-up','Skills','Lats, chest, triceps','bar:pullup_bar',
+  'Hang from the bar with a false grip.|Pull explosively to the chest.|Lean forward and push over the bar.|Press up to straight arms.','Strong pull-ups and dips come first.'],
+ ['Front lever','Skills','Lats, core','bar:frontlever',
+  'Hang from a bar with straight arms.|Pull the bar down toward your hips.|Raise the body until it\'s level.|Hold and breathe.','Start with a tucked version.'],
+ ['Planche lean','Skills','Shoulders, wrists, core','floor:planche_bw',
+  'Start in a push-up position.|Lean the shoulders forward past the hands.|Keep the arms straight and body tight.|Hold.','Warm up the wrists first.'],
+ ['Pistol squat','Skills','Quads, glutes, balance','bodyweight:pistol_bw,box:pistol_bw',
+  'Stand on one leg, the other straight in front.|Reach the arms forward.|Squat down on the standing leg.|Stand back up.','Squat onto a box to build up to full depth.'],
+ ['Skull crusher','Arms','Triceps','barbell:skull_bb,dumbbell:skull_db',
+  'Lie on a bench, weight above your chest.|Keep the upper arms still.|Bend the elbows to lower toward your forehead.|Straighten the arms.','Use an EZ bar if your wrists feel strained.'],
+ ['Tricep kickback','Arms','Triceps','dumbbell:kickback_db,cable:kickback_cable',
+  'Hinge forward, upper arm along your side.|Bend the elbow to 90°.|Straighten the arm back.|Return slowly.','Keep the upper arm still.'],
+ ['Preacher curl','Arms','Biceps','barbell:cablecurl_preacher,dumbbell:cablecurl_preacher,machine:cablecurl_preacher',
+  'Sit with your upper arms on the preacher pad.|Hold the weight with arms almost straight.|Curl up.|Lower slowly.','Don\'t lock out hard at the bottom.'],
+ ['Concentration curl','Arms','Biceps','dumbbell:curl_db',
+  'Sit and rest your elbow on the inside of your thigh.|Let the dumbbell hang.|Curl it up toward your shoulder.|Lower slowly.','Squeeze at the top.'],
+ ['Reverse curl','Arms','Forearms, biceps','barbell:curl_bb,dumbbell:curl_db',
+  'Hold the bar with palms down.|Elbows at your sides.|Curl up.|Lower slowly.','Lighter than your normal curl.'],
+ ['Hack squat','Legs','Quads, glutes','machine:squat_smith,smith:squat_smith',
+  'Stand on the platform, back on the pad.|Release the safety.|Squat down until thighs are about parallel.|Push back up.','Feet lower on the platform work the quads more.'],
+ ['Step-up','Legs','Quads, glutes','dumbbell:stepup_db,bodyweight:stepup_bw,box:stepup_bw',
+  'Put one foot on a box or bench.|Push through that foot to stand up on top.|Bring the other foot up.|Step down slowly.','Use a height where your knee is about at hip level.'],
+ ['Wall sit','Legs','Quads','wall:wallsit',
+  'Lean your back on a wall.|Slide down until knees are at about 90°.|Keep feet flat and knees over ankles.|Hold.','Breathe steadily.'],
+ ['Nordic curl','Legs','Hamstrings','floor:nordic_bw',
+  'Kneel with your heels held down.|Keep a straight line from knees to head.|Lower yourself forward as slowly as you can.|Catch yourself with your hands and push back up.','Very hard. Use a band for help at first.'],
+ ['Side lunge','Legs','Inner thighs, glutes','dumbbell:sidelunge_db,bodyweight:sidelunge_bw',
+  'Stand with feet together.|Take a big step to the side.|Bend that knee and push the hips back, other leg straight.|Push back to the start.','Keep the toes pointing forward.'],
+ ['Walking lunge','Legs','Quads, glutes','dumbbell:lunge_db,bodyweight:lunge_bw',
+  'Step forward into a lunge.|Lower until both knees are at about 90°.|Push through the front foot and step the back foot forward.|Keep walking.','Keep the torso upright.'],
+ ['Jump squat','Legs','Quads, glutes, power','bodyweight:squat_bw',
+  'Squat down to about parallel.|Jump up explosively.|Land softly with bent knees.|Go straight into the next rep.','Land quietly.'],
+ ['Seated calf raise','Legs','Calves (soleus)','machine:calf_machine,dumbbell:calf_db',
+  'Sit with the pad on your thighs, balls of the feet on the step.|Lower the heels.|Push up onto the toes.|Lower slowly.','Seated works the lower calf muscle more.'],
+ ['Glute bridge','Glutes','Glutes','bodyweight:bridge_bw,dumbbell:hipthrust_db,band:bridge_bw',
+  'Lie on your back, knees bent, feet flat.|Drive through the heels to lift the hips.|Squeeze the glutes at the top.|Lower slowly.','A band above the knees adds side-glute work.'],
+ ['Glute kickback','Glutes','Glutes','cable:kickback_glute_cable,band:kickback_glute_cable,floor:donkey_bw',
+  'Attach an ankle strap and face the machine.|Brace the core.|Kick the leg back and up.|Return slowly.','Don\'t arch the lower back.'],
+ ['Donkey kick','Glutes','Glutes','floor:donkey_bw,band:donkey_bw',
+  'Start on hands and knees.|Keep the knee bent at 90°.|Lift the foot toward the ceiling.|Lower without touching down.','Move only the leg, not the back.'],
+ ['Single-leg Romanian deadlift','Legs','Hamstrings, glutes, balance','dumbbell:rdl_db,kettlebell:rdl_kb,bodyweight:rdl_db',
+  'Stand on one leg holding the weight.|Hinge forward as the back leg lifts behind.|Lower until you feel a hamstring stretch.|Stand back up.','Keep the hips level.'],
+ ['Side plank','Core','Obliques','floor:sideplank_bw',
+  'Lie on your side, elbow under the shoulder.|Lift the hips into a straight line.|Hold.|Switch sides.','Bend the bottom knee to make it easier.'],
+ ['Russian twist','Core','Obliques','dumbbell:russian_db,bodyweight:russian_bw',
+  'Sit with knees bent, lean back slightly.|Hold the weight at your chest.|Rotate side to side.|Keep the chest up.','Lift the feet to make it harder.'],
+ ['Bicycle crunch','Core','Abs, obliques','floor:bicycle_bw',
+  'Lie on your back, hands by your head.|Bring one knee in and turn the opposite elbow toward it.|Switch sides in a pedalling motion.|Keep it slow.','Don\'t pull on your neck.'],
+ ['Dead bug','Core','Deep core','floor:deadbug_bw',
+  'Lie on your back, arms up, knees over hips.|Press the lower back into the floor.|Lower the opposite arm and leg.|Return and switch.','Move slowly and breathe out as you lower.'],
+ ['Bird dog','Core','Core, lower back','floor:birddog_bw',
+  'Start on hands and knees.|Reach one arm forward and the opposite leg back.|Hold for a second.|Return and switch.','Keep the hips level.'],
+ ['Hollow hold','Core','Abs','floor:hollow_bw',
+  'Lie on your back, arms overhead.|Press the lower back down.|Lift the shoulders and legs off the floor.|Hold.','Bend the knees to make it easier.'],
+ ['Ab wheel rollout','Core','Abs, lats','wheel:abwheel',
+  'Kneel holding the wheel under your shoulders.|Roll forward slowly, keeping the back flat.|Go as far as you can control.|Pull back to the start.','Stop before your lower back arches.'],
+ ['Mountain climber','Cardio','Core, shoulders, cardio','bodyweight:climber_bw',
+  'Start in a push-up position.|Drive one knee toward your chest.|Switch legs quickly.|Keep the hips low.','Go for time.'],
+ ['Burpee','Cardio','Full body','bodyweight:burpee_bw',
+  'Squat and put your hands on the floor.|Jump the feet back to a plank.|Jump the feet back in.|Stand and jump up.','Step back instead of jumping to make it easier.'],
+ ['Jumping jack','Cardio','Full body','bodyweight:jumpingjack',
+  'Stand with feet together, arms down.|Jump the feet out and raise the arms overhead.|Jump back to the start.|Keep a steady rhythm.','Land on the balls of your feet.'],
+ ['Jump rope','Cardio','Calves, cardio','rope:jumprope',
+  'Hold the handles at hip height.|Turn the rope with your wrists.|Jump just high enough to clear it.|Land softly.','Short, quick jumps.'],
+ ['Running','Cardio','Cardio, legs','outdoor:run,treadmill:run',
+  'Start with a few minutes of easy pace.|Land under your hips, not far in front.|Keep the shoulders relaxed.|Cool down with easy walking.','Log the time; add the distance to the name if you like.'],
+ ['Walking','Cardio','Cardio','outdoor:walk,treadmill:walk',
+  'Walk at a pace where you can still talk.|Swing the arms naturally.|Use an incline on the treadmill to make it harder.|Keep going for the time you planned.','Steps add up. Brisk walks count.'],
+ ['Cycling','Cardio','Cardio, legs','bike:bike,outdoor:bike',
+  'Set the seat so the knee is slightly bent at the bottom.|Start easy for a few minutes.|Pedal at a steady pace or do intervals.|Cool down easy.','Adjust resistance so you can keep good form.'],
+ ['Rowing machine','Cardio','Full body, cardio','rower:rower',
+  'Push with the legs first.|Then lean back slightly and pull the handle to your ribs.|Reverse: arms, body, then legs.|Keep a steady rhythm.','Legs do most of the work, about 60%.'],
+ ['Stair climber','Cardio','Cardio, glutes','stair:stepup_bw',
+  'Stand tall and hold the rails lightly.|Step at a steady pace.|Use the whole foot on each step.|Keep going for your planned time.','Don\'t lean your weight on the rails.'],
+ ['Elliptical','Cardio','Cardio','elliptical:walk',
+  'Stand tall with feet flat on the pedals.|Push and pull the handles in rhythm.|Set the resistance to a steady effort.|Cool down at the end.','Low impact, easy on the knees.'],
+ ['Cat-cow','Mobility','Spine','floor:catcow',
+  'Start on hands and knees.|Breathe in and let the belly drop, looking up.|Breathe out and round the back.|Move slowly.','10 slow rounds is a good warm-up.'],
+ ['Child\'s pose','Mobility','Back, hips','floor:childpose',
+  'Kneel and sit back on your heels.|Reach the arms forward on the floor.|Rest your forehead down.|Breathe slowly.','Knees wide gives more room for the hips.'],
+ ['Pigeon stretch','Mobility','Glutes, hips','floor:pigeon',
+  'From all fours, bring one knee forward behind your wrist.|Slide the other leg straight back.|Keep the hips square.|Lean forward if comfortable.','Put a cushion under the hip if it doesn\'t reach the floor.'],
+ ['Backbend','Mobility','Spine, shoulders, hip flexors','floor:backbend',
+  'Lie on your back, hands by your ears, feet flat.|Press up through hands and feet.|Straighten the arms as far as is comfortable.|Lower slowly.','Warm up first. Start with bridges.'],
+ ['Shoulder dislocates','Mobility','Shoulders','band:dislocate_band',
+  'Hold a band or stick with a wide grip.|Keep the arms straight.|Lift it over your head and behind you.|Bring it back to the front.','Widen your grip if it feels tight.'],
+ ['Deep squat hold','Mobility','Hips, ankles','bodyweight:deepsquat',
+  'Squat as low as you can, heels down.|Push the knees out with your elbows.|Keep the chest up.|Hold and breathe.','Hold a support at first if you need to.'],
 ];
 const CATALOG=CAT_RAW.map(([name,cat,mus,vers,steps,tip])=>({name,cat,mus,vers:vers.split(',').map(v=>{const [eq,an]=v.split(':');return {eq,an}}),steps:steps.split('|'),tip}));
+const CAT_AL={'Running':'run,jog,jogging,treadmill','Walking':'walk,walked','Cycling':'bike,biking,cycle,spin','Rowing machine':'rowing,rower,row machine,erg','Jump rope':'skipping,skip rope','Shrug':'shrugs','Burpee':'burpees','Mountain climber':'mountain climbers','Jumping jack':'jumping jacks,star jumps','Step-up':'step ups,step-ups','Pike push-up':'pike push ups,pike pushups','Diamond push-up':'diamond push ups','Incline push-up':'incline push ups','Glute bridge':'glute bridges,bridges','Russian twist':'russian twists','Bicycle crunch':'bicycle crunches','Dead bug':'dead bugs','Bird dog':'bird dogs','Kettlebell swing':'kb swing,swings,kettlebell swings','Skull crusher':'skull crushers,lying tricep extension','Upright row':'upright rows','Rear delt fly':'reverse fly,rear delt flies,reverse flies','Front raise':'front raises','Side plank':'side planks','Wall sit':'wall sits','Nordic curl':'nordics,nordic curls','Walking lunge':'walking lunges','Side lunge':'side lunges,lateral lunge','Ab wheel rollout':'ab wheel,rollouts','Handstand':'handstands,handstand hold','Muscle-up':'muscle ups','Pistol squat':'pistol squats,pistols','Hollow hold':'hollow body','Elliptical':'cross trainer','Stair climber':'stairmaster,stairs'};
 const CATN=Object.fromEntries(CATALOG.map(c=>[normName(c.name),c]));
+const CAT_LIKE=CATALOG.map(c=>({id:'cat:'+c.name,name:c.name,aliases:(CAT_AL[c.name]||'').split(',').map(x=>x.trim()).filter(Boolean)}));
 function catFor(ex){if(!ex)return null;let c=CATN[normName(ex.name)];if(c)return c;for(const a of ex.aliases||[]){c=CATN[normName(a)];if(c)return c}
   /* old exercises whose names differ */
   const alt={'overhead press':'Shoulder press','dumbbell bench press':'Dumbbell bench press','hip adduction':'Hip adduction'}[normName(ex.name)];return alt?CATN[normName(alt)]:null}
 function exCat(ex){const c=catFor(ex);if(c)return c.cat;const g=(ex&&ex.group)||'';return CATC[g]?g:'My exercises'}
+
+/* ---------- food database for estimates (per 100 g; pc = grams in one piece/serving; ≈ = varies by recipe) ---------- */
+/* name | aliases (English, Azerbaijani, common spellings) | kcal | protein | default portion g | piece g | approx */
+const FDB_RAW=`Egg, boiled|egg,eggs,boiled egg,yumurta,qaynadılmış yumurta|155|12.6|100|50|
+Fried egg|fried egg,fried eggs,qızardılmış yumurta|196|13.6|92|46|
+Omelette|omelette,omelet,scrambled eggs,omlet|154|10.6|120||
+Egg whites|egg white,egg whites,yumurta ağı|52|10.9|100|33|
+Milk 2.5%|milk,süd|52|3.1|250||
+Kefir, low-fat|kefir|41|3.8|250||
+Yogurt (qatıq)|yogurt,yoghurt,qatıq,qatiq|61|3.5|200||
+Strained yogurt (süzmə)|greek yogurt,süzmə,suzme,strained yogurt|73|10|150||
+Cottage cheese 5% (kəsmik)|cottage cheese,kəsmik,kesmik,tvorog,curd|121|16|150||
+Cottage cheese 0% (kəsmik)|fat free cottage cheese,0% kəsmik,lean cottage cheese|71|16.5|150||
+White brined cheese (ağ pendir)|white cheese,feta,ağ pendir,pendir,brynza|264|14.2|30||
+Hard cheese|cheddar,hard cheese,gouda,sarı pendir|403|24.9|30||
+Mozzarella|mozzarella|280|28|30||
+Motal cheese|motal,motal pendir|280|17|30||1
+Clotted cream (qaymaq)|qaymaq,clotted cream,kaymak|340|2.5|20||1
+Butter|butter,kərə yağı|717|0.9|10||
+Ayran|ayran,dovga drink|37|1.7|250||
+Whey protein shake|protein shake,whey,protein powder,scoop whey|400|80|30|30|
+Chicken breast, cooked|chicken breast,chicken fillet,chicken,toyuq döş əti,toyuq|165|31|150||
+Chicken thigh, cooked|chicken thigh,chicken leg,toyuq budu|209|26|150||
+Turkey breast, cooked|turkey,turkey breast,hind quşu|136|29.5|150||
+Beef, lean, cooked|beef,steak,mal əti,lean beef|200|28|150||
+Ground beef, cooked|minced beef,ground beef,qiymə|250|26|150||
+Lamb, lean, cooked|lamb,quzu əti,quzu|191|28.3|150||
+Tikə kebab|tikə kebab,tike kabab,shish kebab,tikə,kebab|200|27|150|150|1
+Lula kebab|lula kebab,lula kabab,lülə kabab,lula|280|18|150|75|1
+Döner / shawarma wrap|doner,döner,shawarma,şaurma,dürüm|210|11|350|350|1
+Sausage|sausage,kolbasa,sosiska|300|12|50|50|
+Chicken liver, cooked|liver,chicken liver,ciyər|167|24|100||
+Tuna in water|tuna,canned tuna,tunes|116|25.5|120|120|
+Salmon, cooked|salmon,qızılbalıq|206|22|150||
+Sturgeon, cooked|sturgeon,nərə,nərə balığı|135|20.7|150||
+Kutum / white fish, cooked|kutum,kütüm,white fish,fish,balıq|160|22|150||1
+Shrimp, cooked|shrimp,prawns,krevet|99|24|100||
+Sardines in oil|sardines,sardina|208|24.6|90|90|
+White rice, cooked|rice,white rice,düyü,plain rice|130|2.7|150||
+Buckwheat, cooked|buckwheat,qarabaşaq,grechka|92|3.4|150||
+Bulgur, cooked|bulgur,bulqur|83|3.1|150||
+Oatmeal, cooked in water|oatmeal,porridge,oats,sıyıq,yulaf|71|2.5|250||
+Oats, dry|dry oats,rolled oats|389|16.9|40||
+Pasta, cooked|pasta,spaghetti,makaron,noodles|158|5.8|180||
+Couscous, cooked|couscous|112|3.8|150||
+White bread|bread,white bread,çörək,toast|265|9|30|30|
+Wholewheat bread (kəpəkli çörək)|wholewheat bread,brown bread,kəpəkli çörək,whole grain bread|252|12.5|30|30|
+Lavash|lavash,lavaş|277|9.1|60|60|
+Təndir bread|təndir,tandir bread,təndir çörəyi|260|8.5|80|80|1
+Potato, boiled|potato,potatoes,kartof|87|1.9|150|150|
+French fries|fries,french fries,chips,kartof fri|312|3.4|120||
+Sweet potato, baked|sweet potato|90|2|150|150|
+Corn flakes|cornflakes,corn flakes,cereal|357|7.5|30||
+Granola|granola,muesli|471|10|50||
+Lentils, cooked|lentils,mərci|116|9|150||
+Chickpeas, cooked|chickpeas,noxud|164|8.9|150||
+Kidney beans, cooked|beans,kidney beans,lobya,qırmızı lobya|127|8.7|150||
+Green peas, cooked|peas,green peas,noxud yaşıl|84|5.4|100||
+Hummus|hummus|166|7.9|50||
+Tomato|tomato,tomatoes,pomidor|18|0.9|120|120|
+Cucumber|cucumber,xiyar|15|0.7|120|120|
+Shepherd's salad (çoban salatı)|shepherd salad,çoban salatı,coban salati,çoban,tomato cucumber salad,tomato and cucumber salad|20|0.9|200||1
+Green beans, cooked|green beans,yaşıl lobya|35|1.9|150||
+Broccoli, cooked|broccoli,brokkoli|35|2.4|150||
+Spinach, cooked|spinach,ispanaq|23|3|150||
+Mushrooms, cooked|mushrooms,mushroom,göbələk|28|2.2|150||
+Eggplant, cooked|eggplant,aubergine,badımcan|35|0.8|150||
+Carrot|carrot,carrots,kök|41|0.9|80|80|
+Bell pepper|pepper,bell pepper,bibər|31|1|120|120|
+Zucchini, cooked|zucchini,courgette,balqabaq|15|1.1|150||
+Cabbage|cabbage,kələm|25|1.3|100||
+Onion|onion,soğan|40|1.1|80|80|
+Fresh herbs (göyərti)|herbs,greens,göyərti,goyerti,dill,parsley,coriander|35|3|30||
+Apple|apple,apples,alma|52|0.3|182|182|
+Banana|banana,bananas,banan|89|1.1|118|118|
+Orange|orange,oranges,portağal|47|0.9|131|131|
+Mandarin|mandarin,mandarins,tangerine,naringi|53|0.8|88|88|
+Pomegranate seeds|pomegranate,nar|83|1.7|100||
+Persimmon|persimmon,xurma|70|0.6|168|168|
+Grapes|grapes,üzüm|69|0.7|150||
+Pear|pear,pears,armud|57|0.4|178|178|
+Peach|peach,peaches,şaftalı|39|0.9|150|150|
+Apricot|apricot,apricots,ərik|48|1.4|35|35|
+Cherries|cherries,cherry,gilas,albalı|63|1.1|100||
+Strawberries|strawberries,strawberry,çiyələk|32|0.7|150||
+Watermelon|watermelon,qarpız|30|0.6|300||
+Melon|melon,yemiş|34|0.8|200||
+Fig|fig,figs,əncir|74|0.8|50|50|
+Kiwi|kiwi|61|1.1|75|75|
+Dates, dried|dates,date,xurma qurusu|282|2.5|24|8|
+Raisins|raisins,kişmiş|299|3.1|30||
+Dried apricots|dried apricots,qaysı|241|3.4|30||
+Walnuts|walnuts,walnut,qoz|654|15.2|30||
+Hazelnuts|hazelnuts,hazelnut,fındıq|628|15|30||
+Almonds|almonds,almond,badam|579|21.2|30||
+Peanuts|peanuts,peanut,araxis|567|25.8|30||
+Pistachios|pistachios,pistachio,püstə|560|20|30||
+Sunflower seeds|sunflower seeds,tum,semechki|584|20.8|30||
+Peanut butter|peanut butter|588|25|16||
+Olive oil|olive oil,zeytun yağı|884|0|14||
+Ghee|ghee,əridilmiş kərə yağı,eridilmis kere yagi,clarified butter|876|0.3|14||
+Honey|honey,bal|304|0.3|21||
+Sugar|sugar,şəkər|387|0|4||
+Jam|jam,mürəbbə,murabba|278|0.4|20||
+Dark chocolate|dark chocolate,qara şokolad|598|7.8|25||
+Milk chocolate|chocolate,milk chocolate,şokolad|535|7.6|25||
+Biscuits|biscuits,cookies,peçenye|480|6.5|25|10|1
+Paxlava|paxlava,pakhlava,baklava|430|6|50|50|1
+Şəkərbura|şəkərbura,shekerbura,sakarbura|450|7|40|40|1
+Ice cream|ice cream,dondurma|207|3.5|100||
+Cola|cola,coke,coca cola,soda|42|0|330||
+Orange juice|juice,orange juice,şirə|45|0.7|250||
+Tea, plain|tea,çay|1|0|250||
+Coffee, black|coffee,black coffee,americano,espresso,qəhvə|2|0.3|200||
+Cappuccino / latte|cappuccino,latte,flat white|50|2.6|250||1
+Beer|beer,pivə|43|0.5|500||
+Wine|wine,şərab|85|0.1|150||
+Plov|plov,pilaf,pilav,aş|200|5|300||1
+Şah plov|şah plov,shah plov|260|6|300||1
+Dolma (meat)|dolma,yarpaq dolması,kələm dolması,meat dolma|170|8|250|30|1
+Qutab with meat|meat qutab,ətli qutab,qutab|250|10|70|70|1
+Qutab with greens|greens qutab,göyərti qutabı|210|5.5|70|70|1
+Qutab with pumpkin|pumpkin qutab,balqabaq qutabı|200|4|70|70|1
+Piti|piti|140|8|400||1
+Düşbərə|düşbərə,dushbara|90|4.5|350||1
+Lentil soup (mərci şorbası)|lentil soup,mərci şorbası,merci sorbasi|67|3.7|300||1
+Chicken soup|chicken soup,toyuq şorbası|40|3|300||1
+Borscht|borscht,borş|50|2|300||1
+Dovğa|dovğa,dovga|50|2.4|250||1
+Kükü|kükü,kuku|165|9|150||1
+Qovurma|qovurma|260|18|200||1
+Xəngəl|xəngəl,xengel|190|9|300||1
+Buğlama|buğlama,buglama|120|10|300||1
+Çığırtma|çığırtma,chighirtma|140|7|200||1
+Hamburger|burger,hamburger,cheeseburger|254|12.6|110|110|1
+Pizza|pizza,pizza slice|266|11.4|107|107|1
+Hot dog|hot dog|290|10.4|98|98|1`;
+const FDB=FDB_RAW.split('\n').map(l=>{const [name,al,k,p,por,pc,ap]=l.split('|');return {name,al:al.split(',').map(x=>x.trim()).filter(Boolean),k:+k,p:+p,por:+por,pc:pc?+pc:0,ap:ap==='1'}});
+const FUNITS={g:1,gram:1,grams:1,gr:1,kg:1000,ml:1,l:1000,litre:1000,liter:1000,cup:240,cups:240,glass:250,glasses:250,bowl:300,bowls:300,plate:350,plates:350,tbsp:15,tablespoon:15,tablespoons:15,spoon:15,spoons:15,tsp:5,teaspoon:5,teaspoons:5,handful:30,handfuls:30,scoop:30,scoops:30,can:0,cans:0,slice:0,slices:0,piece:0,pieces:0,pcs:0,serving:-1,servings:-1,portion:-1,portions:-1};
+const TR={'ə':'e','ş':'s','ı':'i','ç':'c','ğ':'g','ö':'o','ü':'u','İ':'i','Ə':'e','Ş':'s','Ç':'c','Ğ':'g','Ö':'o','Ü':'u'};
+const tr=s=>String(s).replace(/[əşıçğöüİƏŞÇĞÖÜ]/g,c=>TR[c]);
+const FDBN=FDB.map(f=>({f,keys:[f.name,...f.al].map(a=>normName(tr(a)).split(' ').map(stem).join(' ')).filter(Boolean)}));
+function fdbMatch(text){
+  const t=' '+normName(tr(text)).split(' ').map(stem).join(' ')+' ';let best=null,bl=0;
+  for(const {f,keys} of FDBN)for(const n of keys){if(t.includes(' '+n+' ')&&n.length>bl){best=f;bl=n.length}}
+  return best;
+}
+/* returns {name,cal,p,grams,src} or null */
+function estimateFood(text){
+  const f=fdbMatch(text);if(!f)return null;
+  let s=' '+normalize(tr(text)).replace(/\bhalf (a |an )?/g,'0.5 ').replace(/\ba quarter( of)?\b/g,'0.25')+' ';
+  s=s.replace(/\b(an?|one)\b(?= )/g,'1');
+  let qty=null,unit=null;
+  const m=s.match(/(\d+(?:\.\d+)?) ?([a-z]+)?/);
+  if(m){qty=Number(m[1]);if(m[2]&&m[2] in FUNITS)unit=m[2]}
+  if(!unit){const u=s.match(new RegExp('\\b('+Object.keys(FUNITS).join('|')+')\\b'));if(u)unit=u[1]}
+  let grams,how;
+  if(unit&&FUNITS[unit]>0){grams=(qty||1)*FUNITS[unit];how=`${qty||1} ${unit}`}
+  else if(unit&&FUNITS[unit]===-1){grams=(qty||1)*f.por;how=`${qty||1} serving`}
+  else if(unit&&FUNITS[unit]===0){grams=(qty||1)*(f.pc||f.por);how=`${qty||1} ${unit}`}
+  else if(qty!=null&&qty>=20&&!f.pc){grams=qty;how=`${qty} g`}
+  else if(qty!=null&&f.pc){grams=qty*f.pc;how=`${qty} × ${f.pc} g`}
+  else if(qty!=null){grams=qty*f.por;how=`${qty} portion`}
+  else{grams=f.por;how='typical portion'}
+  grams=Math.round(grams);
+  return {food:f,grams,how,cal:Math.round(f.k*grams/100),p:Math.round(f.p*grams/10)/10,amount:!!(qty!=null||unit)};
+}
 
 /* ---------- shared UI helpers ---------- */
 const PAL=['#ff5a36','#4d7cfe','#13b89a','#9b5cff','#ff5fa2','#ff9f1c','#16b4d8'];
@@ -1625,7 +2174,7 @@ function thumbHTML(ex,eq,cls){
   return `<div class="thumb ${cls||''}" style="--cc:${col}">${inner}</div>`;
 }
 function exForCat(c){return S.exercises.find(e=>!e.archived&&catFor(e)===c)||null}
-function ensureEx(c){let ex=exForCat(c);if(!ex){const arch=S.exercises.find(e=>catFor(e)===c);if(arch){arch.archived=false;ex=arch}else{ex={id:uid(),name:c.name,group:c.cat,type:c.vers[0].an&&/plank|hang|lsit|split|hipflexor|hamstring/.test(c.vers[0].an)?'time':'weight',aliases:[]};S.exercises.push(ex)}}return ex}
+function ensureEx(c){let ex=exForCat(c);if(!ex){const arch=S.exercises.find(e=>catFor(e)===c);if(arch){arch.archived=false;ex=arch}else{ex={id:uid(),name:c.name,group:c.cat,type:c.cat==='Cardio'&&!/climber|burpee|jumpingjack/.test(c.vers[0].an)?'cardio':/plank|hang|lsit|split|hipflexor|hamstring|wallsit|handstand|hollow|frontlever|childpose|pigeon|backbend|deepsquat|planche|catcow|dislocate/.test(c.vers[0].an)?'time':/pushup|pullup|dip|bw|climber|burpee|jumpingjack|invrow|pistol|nordic|pikepush/.test(c.vers[0].an)?'bodyweight':'weight',aliases:[]};S.exercises.push(ex)}}return ex}
 const placeOk=(v,place)=>place==='all'||(EQ[v.eq]||['','none'])[1]===place;
 
 /* ---------- header + week strip ---------- */
@@ -1664,12 +2213,12 @@ function renderToday(){
   }
   let sets=0,vol=0;
   const cards=w.entries.map(en=>{
-    const ex=exById(en.ex)||{type:'weight',name:'Exercise'};const isTime=ex.type==='time';const c=catFor(ex);
+    const ex=exById(en.ex)||{type:'weight',name:'Exercise'};const isTime=ex.type==='time',isCardio=ex.type==='cardio';const c=catFor(ex);
     if(!en.eq&&c)en.eq=lastEq(en.ex)||c.vers[0].eq;
     const rows=en.sets.map((st,i)=>{sets++;vol+=(st.r||0)*(st.w||0);
-      const a=isTime?`<div class="fld"><input inputmode="numeric" type="text" data-n="1" data-f="s" data-e="${en.id}" data-s="${st.id}" value="${st.s??''}" aria-label="Seconds"><span>sec</span></div>`
+      const a=isCardio?`<div class="fld"><input inputmode="decimal" type="text" data-n="1" data-f="m" data-e="${en.id}" data-s="${st.id}" value="${st.s!=null?+(st.s/60).toFixed(1):''}" aria-label="Minutes"><span>min</span></div>`:isTime?`<div class="fld"><input inputmode="numeric" type="text" data-n="1" data-f="s" data-e="${en.id}" data-s="${st.id}" value="${st.s??''}" aria-label="Seconds"><span>sec</span></div>`
                     :`<div class="fld"><input inputmode="numeric" type="text" data-n="1" data-f="r" data-e="${en.id}" data-s="${st.id}" value="${st.r??''}" aria-label="Reps"><span>reps</span></div>`;
-      const b=`<div class="fld"><input inputmode="decimal" type="text" data-n="1" data-f="w" data-e="${en.id}" data-s="${st.id}" value="${st.w?toDisp(st.w):''}" placeholder="${ex.type==='weight'?'':'+0'}" aria-label="Weight"><span>${U()}</span></div>`;
+      const b=isCardio?`<div class="fld"><input inputmode="decimal" type="text" data-n="1" data-f="km" data-e="${en.id}" data-s="${st.id}" value="${st.km??''}" placeholder="optional" aria-label="Distance"><span>km</span></div>`:`<div class="fld"><input inputmode="decimal" type="text" data-n="1" data-f="w" data-e="${en.id}" data-s="${st.id}" value="${st.w?toDisp(st.w):''}" placeholder="${ex.type==='weight'?'':'+0'}" aria-label="Weight"><span>${U()}</span></div>`;
       return `<div class="setrow"><span class="n">${i+1}</span>${a}${b}<button class="x" data-act="delSet" data-e="${en.id}" data-s="${st.id}" aria-label="Delete set">×</button></div>`}).join('');
     const prev=lastPerformance(en.ex,curDate);
     const vsel=c&&c.vers.length>1?`<select class="verpick" data-ver="${en.id}" aria-label="Equipment">${c.vers.map(v=>`<option value="${v.eq}" ${v.eq===en.eq?'selected':''}>${esc(verLabel(v.eq))}</option>`).join('')}</select>`:(c?`<span class="verpick" style="background-image:none;padding-right:11px;display:inline-block">${esc(verLabel(c.vers[0].eq))}</span>`:'');
@@ -1820,7 +2369,7 @@ function restore(d,str){const o=JSON.parse(str);for(const [k,v] of [['workouts',
 /* ---------- exercise picker ---------- */
 let pickCb=null;
 function openPicker(onPick,title){
-  const exs=S.exercises.filter(e=>!e.archived).sort((a,b)=>a.name.localeCompare(b.name));
+  const exs=S.exercises.filter(e=>!e.archived).concat(CATALOG.filter(c=>!exForCat(c)).map(c=>({id:'cat:'+c.name,name:c.name,group:c.cat,aliases:CAT_LIKE.find(x=>x.name===c.name).aliases}))).sort((a,b)=>a.name.localeCompare(b.name));
   openSheet(`<h2>${esc(title||'Add exercise')}</h2><input id="pkSearch" type="search" placeholder="Search, or type a new exercise name"><button class="btn acc hidden" id="pkNew" data-act="pkNew" style="width:100%;margin-top:8px"></button><div class="mute small" style="margin:8px 0 0">Not in the list? Type its name above to create it.</div><div id="pkList">${exs.map(e=>`<button class="pick" data-act="pk" data-id="${e.id}" data-name="${esc(normName(e.name+' '+e.aliases.join(' ')))}">${thumbHTML(e)}<span>${esc(e.name)}<small>${esc(exCat(e))}</small></span></button>`).join('')}</div>`);
   pickCb=onPick;
   const s=$('#pkSearch');
@@ -1833,8 +2382,9 @@ function editExSheet(id){
   openSheet(`<h2>${id?'Edit exercise':'New exercise'}</h2>
   <label class="small mute">Name</label><input id="eName" value="${esc(ex.name)}" style="margin-bottom:10px">
   <label class="small mute">Nicknames for voice (comma separated)</label><textarea id="eAl" rows="2" style="margin-bottom:10px">${esc(ex.aliases.join(', '))}</textarea>
-  <label class="small mute">Muscle group</label><input id="eGroup" value="${esc(ex.group||'')}" style="margin-bottom:10px">
-  <label class="small mute">Type</label><select id="eType" style="margin-bottom:14px"><option value="weight" ${ex.type==='weight'?'selected':''}>Weights (reps + weight)</option><option value="bodyweight" ${ex.type==='bodyweight'?'selected':''}>Bodyweight (reps, optional added weight)</option><option value="time" ${ex.type==='time'?'selected':''}>Timed hold (seconds)</option></select>
+  <label class="small mute">Body area</label><select id="eGroup" style="margin-bottom:10px">${CATS.map(([n])=>`<option ${exCat(ex)===n||ex.group===n?'selected':''}>${n}</option>`).join('')}</select>
+  <label class="small mute">Equipment</label><select id="eEq" style="margin-bottom:10px">${Object.entries(EQ).map(([k,[l]])=>`<option value="${k}" ${ex.eqDefault===k?'selected':''}>${esc(l)}</option>`).join('')}</select>
+  <label class="small mute">How you log it</label><select id="eType" style="margin-bottom:14px"><option value="weight" ${ex.type==='weight'?'selected':''}>Reps and weight</option><option value="bodyweight" ${ex.type==='bodyweight'?'selected':''}>Reps (optional added weight)</option><option value="time" ${ex.type==='time'?'selected':''}>Timed hold (seconds)</option><option value="cardio" ${ex.type==='cardio'?'selected':''}>Cardio (minutes)</option></select>
   <div class="row"><button class="btn grow" data-act="close">Cancel</button><button class="btn grow acc" data-act="saveEx" data-id="${id||''}">Save</button></div>
   ${id?'<button class="btn bad" data-act="delEx" data-id="'+id+'" style="width:100%;margin-top:10px">Delete exercise</button>':''}`);
 }
@@ -1894,22 +2444,29 @@ function handleUtterance(text){
   workoutFlow(text);
 }
 function foodFlow(text){
-  const items=parseFood(text);
-  if(!items.length){toast('Say the food with its calories, like “oats 300 calories”.');return}
-  draft=items.map(f=>Object.assign({},f));draftKind='food';
-  if(!S.settings.confirm&&draft.every(f=>f.name&&f.cal!=null))commitFood();else showFoodDraft();
+  const items=parseFood(tr(text));
+  if(!items.length){toast('Say what you ate, like “2 eggs and a banana”.');return}
+  draft=items.map(f=>{const o=Object.assign({},f,{est:false,note:''});
+    if(o.cal==null||o.p==null){const e=o.name?estimateFood(o.name):null;
+      if(e){const ec=o.cal==null;if(ec){o.cal=e.cal;o.est=true}if(o.p==null){o.p=e.p;o.est=true}if(o.est){if(ec)o.name=e.food.name+', '+e.grams+' g';o.note=`≈ estimate${ec?'':' (protein only)'} · ${e.how===e.grams+' g'?e.how:e.how+' = '+e.grams+' g'}${e.food.ap?' · home recipes vary':''}${e.amount?'':' · add an amount for a closer estimate'}`}}
+      else o.note=o.cal==null?'Not in the food list. Enter calories and protein.':'Protein not found. Enter it or leave blank.';}
+    return o});
+  draftKind='food';mealPick=mealNow();
+  if(!S.settings.confirm&&draft.every(f=>f.cal!=null))commitFood();else showFoodDraft();
 }
 function showFoodDraft(){
   openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">${draftFrom==='summary'?'From your summary. Check each row, then save.':'Heard: “'+esc(draftText.length>140?draftText.slice(0,140)+'…':draftText)+'”'}</div>
-  ${draft.map((f,i)=>`<div class="pv"><input data-di="${i}" data-df="name" value="${esc(f.name)}" placeholder="Food name"><div class="g" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label>Calories (kcal)</label><input type="text" data-n="1" min="0" step="any" inputmode="decimal" data-di="${i}" data-df="cal" value="${f.cal??''}"></div><div><label>Protein (g)</label><input type="text" data-n="1" min="0" step="any" inputmode="decimal" data-di="${i}" data-df="p" value="${f.p??''}"></div></div></div>`).join('')}
+  ${mealChips(mealPick)}
+  ${draft.some(f=>f.est)?`<div class="tip" style="margin-bottom:10px"><b>≈ Estimates.</b> Items marked ≈ use standard nutrition values, not your exact food. For exact numbers, use the label (or scan the barcode) or weigh your food.</div>`:''}
+  ${draft.map((f,i)=>`<div class="pv">${f.note?`<div class="small" style="margin-bottom:6px;color:${f.est?'var(--mute)':'var(--bad)'}">${esc(f.note)}</div>`:''}<input data-di="${i}" data-df="name" value="${esc(f.name)}" placeholder="Food name (optional)"><div class="g" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label>Calories (kcal)</label><input type="text" data-n="1" min="0" step="any" inputmode="decimal" data-di="${i}" data-df="cal" value="${f.cal??''}"></div><div><label>Protein (g)</label><input type="text" data-n="1" min="0" step="any" inputmode="decimal" data-di="${i}" data-df="p" value="${f.p??''}"></div></div></div>`).join('')}
   <div class="row"><button class="btn grow" data-act="close">Cancel</button><button class="btn grow acc" data-act="saveDraft">Save ${draft.length} item${draft.length>1?'s':''}</button></div>`);
 }
 function commitFood(){
   const before=snap(),d=curDate;
   S.food[d]=S.food[d]||[];
-  for(const f of draft)S.food[d].push({id:uid(),name:f.name||'Food',cal:f.cal,p:f.p});
-  const n=draft.length;draft=[];tab='food';save();closeSheet();render();
-  toast(`Logged ${n} food item${n>1?'s':''}`,()=>restore(d,before));
+  for(const f of draft)S.food[d].push({id:uid(),name:f.name||'Food',cal:f.cal,p:f.p,est:!!f.est,ml:mealPick||mealNow()});
+  const n=draft.length;const anyEst=draft.some(f=>f.est);draft=[];tab='food';save();closeSheet();render();
+  toast(`Logged ${n} food item${n>1?'s':''}${anyEst?' (≈ estimated)':''}`,()=>restore(d,before));
 }
 function bodyFlow(text){
   const vals=parseBody(text,S.measures);
@@ -1931,11 +2488,13 @@ function commitBody(){
   toast(`Saved ${n} measurement${n>1?'s':''}`,()=>restore(d,before));
 }
 function workoutFlow(text){
-  const parsed=parseUtterance(text,S.exercises,U());
+  const have=new Set(S.exercises.filter(e=>!e.archived).map(e=>normName(e.name)));
+  const parsed=parseUtterance(text,S.exercises.concat(CAT_LIKE.filter(c=>!have.has(normName(c.name))&&!exForCat(CATN[normName(c.name)]))),U());
   if(!parsed.length){toast('I couldn’t find an exercise or numbers in that.');return}
   draft=[];draftKind='workout';let prevEx=lastEx;
   for(const p of parsed){
     let exId=p.ex?p.ex.id:null, newName=null;
+    if(exId&&exId.startsWith('cat:'))exId=ensureEx(CATN[normName(exId.slice(4))]).id;
     if(p.repeat||(!p.name&&p.hasNum))exId=prevEx;
     else if(!exId&&p.name)newName=p.name.replace(/^\w/,c=>c.toUpperCase());
     let base={r:p.reps??null,w:p.bw?null:toKg(p.w??null,p.unit),s:p.sec??null};
@@ -1959,7 +2518,7 @@ function showDraft(){
 }
 function syncDraft(){
   document.querySelectorAll('[data-di]').forEach(el=>{const d=draft[+el.dataset.di];const f=el.dataset.df;if(!d)return;
-    if(draftKind==='food'){if(f==='name')d.name=el.value.trim();else d[f]=el.value===''?null:Number(el.value);return}
+    if(draftKind==='food'){if(f==='name')d.name=el.value.trim();else{const v=el.value===''?null:Number(el.value);if(d.est&&v!==d[f])d.est=false;d[f]=v}return}
     if(draftKind==='body'){if(f==='mid'){const old=mById(d.mid);const disp=mToDisp(old,d.v);d.mid=el.value;d.v=mFromDisp(mById(d.mid),disp)}else d.v=mFromDisp(mById(d.mid),el.value===''?null:Number(el.value));return}
     if(f==='ex'){if(el.value!=='__new'&&el.value)d.exId=el.value}
     else if(f==='sets')d.sets=Math.max(1,Math.min(20,parseInt(el.value)||1));
@@ -1979,6 +2538,71 @@ function commitDraft(){
   draft=[];tab='today';save();closeSheet();render();
   toast(`Logged ${n} set${n>1?'s':''}`,()=>restore(dd,before));
   if(S.settings.autoRest)startTimer(S.settings.rest);
+}
+
+/* ---------- barcode scanning (Open Food Facts) ---------- */
+const BC_SRC='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+let bcScanner=null;
+function loadLib(src,test){return new Promise((res,rej)=>{if(test())return res();const sc=document.createElement('script');sc.src=src;sc.onload=()=>res();sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc)})}
+function stopScan(){const sc=bcScanner;bcScanner=null;if(sc){try{sc.stop().catch(()=>{}).finally(()=>{try{sc.clear()}catch(e){}})}catch(e){}}}
+function bcStatus(t){const el=$('#bcStatus');if(el)el.textContent=t}
+function openScan(){
+  openSheet(`<h2>Scan barcode</h2><div id="bcReader" style="width:100%;min-height:220px;border-radius:18px;overflow:hidden;background:#0f1220"></div>
+  <div id="bcStatus" class="small mute" style="margin:8px 0">Starting camera…</div>
+  <div class="row"><input id="bcCode" data-n="1" inputmode="numeric" type="text" placeholder="Or type the barcode numbers" class="grow" style="width:auto"><button class="btn acc" data-act="bcLook">Look up</button></div>
+  <label class="btn" for="bcFile" style="width:100%;margin-top:8px">Scan from a photo</label><input id="bcFile" type="file" accept="image/*" class="hidden">
+  <div class="small mute" style="margin-top:10px">Product data from Open Food Facts, a free open database (openfoodfacts.org). Some local products may be missing.</div>`,stopScan);
+  loadLib(window.LIFTLOG_BC_SRC||BC_SRC,()=>!!window.Html5Qrcode).then(()=>{
+    if(!$('#bcReader'))return;
+    const F=window.Html5QrcodeSupportedFormats;
+    bcScanner=new Html5Qrcode('bcReader',{verbose:false,formatsToSupport:F?[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E]:undefined});
+    bcScanner.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:120}},code=>{stopScan();bcLookup(code)},()=>{})
+      .then(()=>bcStatus('Point the camera at the barcode.'))
+      .catch(()=>bcStatus('Camera not available. Allow camera access for this site, or type the numbers or scan from a photo.'));
+  }).catch(()=>bcStatus('Couldn’t load the scanner. Check you’re online, or type the barcode numbers.'));
+}
+async function bcFromFile(file){
+  try{await loadLib(window.LIFTLOG_BC_SRC||BC_SRC,()=>!!window.Html5Qrcode);bcStatus('Reading the photo…');
+    stopScan();const tmp=new Html5Qrcode('bcReader');const code=await tmp.scanFile(file,false);bcLookup(code)}
+  catch(e){bcStatus('No barcode found in that photo. Try a closer, sharper photo or type the numbers.')}
+}
+async function bcLookup(code){
+  code=String(code||'').replace(/\D/g,'');if(code.length<6){bcStatus('That doesn’t look like a barcode.');return}
+  S.myProducts=S.myProducts||{};S.offCache=S.offCache||{};
+  if(S.myProducts[code])return productSheet(Object.assign({code,mine:true},S.myProducts[code]));
+  if(S.offCache[code])return productSheet(Object.assign({code},S.offCache[code]));
+  bcStatus('Looking up '+code+'…');
+  try{
+    const r=await fetch((window.LIFTLOG_OFF||'https://world.openfoodfacts.org')+'/api/v2/product/'+code+'.json?fields=product_name,product_name_en,brands,nutriments,serving_size,serving_quantity');
+    let j=null;try{j=await r.json()}catch(e){if(r.status!==404)throw e}
+    if(!j||j.status!==1||!j.product)return productNotFound(code);
+    const p=j.product,n=p.nutriments||{};
+    let k=n['energy-kcal_100g'];if(k==null&&n['energy_100g']!=null)k=n['energy_100g']/4.184;
+    const prod={name:(p.product_name_en||p.product_name||'Product').trim(),brand:(p.brands||'').split(',')[0].trim(),k:k!=null?+(+k).toFixed(1):null,p:n.proteins_100g!=null?+(+n.proteins_100g).toFixed(1):null,serving:+p.serving_quantity||null,servingTxt:p.serving_size||''};
+    if(prod.k==null)return productNotFound(code,prod.name);
+    S.offCache[code]=prod;save();productSheet(Object.assign({code},prod));
+  }catch(e){bcStatus('Couldn’t reach Open Food Facts. Check your connection and try again.')}
+}
+function productSheet(pr){
+  const g0=pr.serving||100;
+  openSheet(`<h2>${esc(pr.name)}</h2><div class="small mute" style="margin:-6px 0 10px">${esc(pr.brand||'')}${pr.brand?' · ':''}Barcode ${esc(pr.code)}</div>
+  <div class="osum" style="margin-bottom:12px"><div><b>${pr.k}</b><span>kcal per 100 g</span></div><div><b>${pr.p??'—'} g</b><span>protein per 100 g</span></div></div>
+  ${mealChips(mealPick=mealNow())}
+  <label class="small mute">How much did you eat?</label><div class="row" style="margin:6px 0 8px"><div class="fld grow"><input id="prG" data-n="1" inputmode="decimal" type="text" value="${g0}"><span>g</span></div></div>
+  <div class="row" style="margin-bottom:10px">${pr.serving?`<button class="btn sm" data-act="prSet" data-g="${pr.serving}">1 serving (${pr.serving} g)</button>`:''}<button class="btn sm" data-act="prSet" data-g="100">100 g</button></div>
+  <div id="prTot" class="tip" style="margin-bottom:12px"></div>
+  <button class="btn acc" data-act="prAdd" style="width:100%">Add to ${curDate===todayS()?'today':esc(shortDate(curDate))}</button>
+  <div class="small mute" style="margin-top:10px">${pr.mine?'Values you entered for this product.':'Data from Open Food Facts (openfoodfacts.org), open data under the ODbL licence.'}</div>`);
+  curProduct=pr;prTotal();
+}
+let curProduct=null;
+function prTotal(){const pr=curProduct,el=$('#prTot'),gi=$('#prG');if(!pr||!el||!gi)return;const g=Number(gi.value)||0;
+  el.innerHTML=`<b>${num(pr.k*g/100)} kcal</b> · <b>${pr.p!=null?+(pr.p*g/100).toFixed(1):'—'} g</b> protein for ${g} g`}
+function productNotFound(code,name){
+  openSheet(`<h2>Not found</h2><div class="small mute" style="margin:-6px 0 12px">Barcode ${esc(code)} isn’t in Open Food Facts${name?' with nutrition data':''} yet. Enter the values from the label once and the app will remember them on this phone.</div>
+  <label class="small mute">Product name</label><input id="npName" value="${esc(name||'')}" style="margin-bottom:10px">
+  <div class="g2"><div><label class="small mute">kcal per 100 g</label><input id="npK" data-n="1" inputmode="decimal" type="text"></div><div><label class="small mute">Protein per 100 g</label><input id="npP" data-n="1" inputmode="decimal" type="text"></div></div>
+  <button class="btn acc" data-act="npSave" data-code="${esc(code)}" style="width:100%;margin-top:14px">Save product</button>`);
 }
 
 /* ---------- summary / screenshot ---------- */
@@ -2076,10 +2700,10 @@ function render(){
   $('#say').placeholder=seg==='food'?'e.g. chicken salad 450 calories 35 protein':seg==='body'?'e.g. weight 63.2, waist 68':'e.g. bench 3 sets of 8 at 40 kg';
   $('#sumLine').textContent='';
   renderHeader();
-  if(tab==='today')renderToday();
+  if(tab==='today'){renderToday();const n=streakNudge();if(n)$('#v-today').insertAdjacentHTML('afterbegin',n)}
   else if(tab==='workouts')renderWorkouts();
   else if(tab==='food')renderFood();
-  else if(tab==='prog'){document.querySelectorAll('#pseg button').forEach(b=>b.classList.toggle('on',b.dataset.p===progSeg));if(progSeg==='body')renderBody();else if(progSeg==='history')renderHist();else renderProg()}
+  else if(tab==='prog'){document.querySelectorAll('#pseg button').forEach(b=>b.classList.toggle('on',b.dataset.p===progSeg));if(progSeg==='body')renderBody();else if(progSeg==='history')renderHist();else if(progSeg==='streaks')renderStreaks();else renderProg()}
   else{renderMeTop();renderSet()}
   playAnims();
 }
@@ -2092,7 +2716,7 @@ document.addEventListener('change',e=>{
   if(el.dataset.f){
     const w=workout(curDate);const en=w&&w.entries.find(x=>x.id===el.dataset.e);const st=en&&en.sets.find(x=>x.id===el.dataset.s);if(!st)return;
     const v=el.value===''?null:Number(el.value);
-    if(el.dataset.f==='w')st.w=fromDisp(v);else st[el.dataset.f]=v;
+    if(el.dataset.f==='w')st.w=fromDisp(v);else if(el.dataset.f==='m')st.s=v==null?null:Math.round(v*60);else st[el.dataset.f]=v;
     save();renderLog();return;
   }
   if(el.dataset.bm){
@@ -2113,6 +2737,7 @@ document.addEventListener('change',e=>{
   if(el.dataset.df==='ex'&&draftKind==='workout'){syncDraft();showDraft();return}
   if(el.dataset.df==='mid'&&draftKind==='body'){syncDraft();showBodyDraft();return}
   if(el.dataset.tf==='ex'){syncTplDraft();drawTpl(S.templates.some(t=>t.id===tplDraft.id));return}
+  if(el.id==='bcFile'&&el.files[0]){bcFromFile(el.files[0]);el.value='';return}
   if(el.id==='sumImg'&&el.files[0]){runOCR(el.files[0]);el.value='';return}
   if(el.id==='importFile'&&el.files[0]){
     const f=el.files[0];const rd=new FileReader();
@@ -2124,6 +2749,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.dataset&&e.target.dataset.n){const el=e.target,v=el.value;let c=v.replace(/,/g,'.').replace(/[^0-9.]/g,'');const i=c.indexOf('.');if(i>=0)c=c.slice(0,i+1)+c.slice(i+1).replace(/\./g,'');if(c!==v)el.value=c}
+  if(e.target.id==='prG'){prTotal();return}
   if(e.target.id==='libSearch'){libQ=e.target.value;renderLibOut();return}
   if(OB&&['obAge','obH','obW','obGW'].includes(e.target.id)){obReadInputs();const st=onbSteps()[OB.step];const v=st==='age'?(OB.age>=13&&OB.age<=100):st==='height'?Number(OB.h)>0:st==='weight'?Number(OB.w)>0:(Number(OB.gw)>0&&Number(OB.gw)>=(OB.unit==='kg'?healthyMin():healthyMin()/KG_PER_LB)-0.05);
     const nb=document.querySelector('[data-act=obNext]');if(nb){nb.disabled=!v;nb.style.opacity=v?'':'.45'}
@@ -2144,6 +2770,8 @@ document.addEventListener('click',e=>{
     case 'calm':calM.setMonth(calM.getMonth()+Number(b.dataset.d));drawCal();break;
     case 'calday':curDate=b.dataset.d;if(!$('#sheetWrap').classList.contains('hidden'))closeSheet();render();break;
     case 'pseg':progSeg=b.dataset.p;render();break;
+    case 'goStreaks':tab='prog';progSeg='streaks';render();window.scrollTo(0,0);break;
+    case 'weekGoal':S.settings.weekGoal=Number(b.dataset.n);save();render();break;
     case 'place':libPlace=b.dataset.k;renderWorkouts();playAnims();break;
     case 'catopen':openCategory(b.dataset.c);break;
     case 'exopen':openExercise(b.dataset.id?{id:b.dataset.id}:{c:b.dataset.c,eq:b.dataset.eq});break;
@@ -2175,21 +2803,26 @@ document.addEventListener('click',e=>{
     case 'moveUp':{const es=w().entries;const i=es.findIndex(x=>x.id===b.dataset.e);if(i>0)[es[i-1],es[i]]=[es[i],es[i-1]];save();closeSheet();renderLog();break}
     case 'rmEntry':{const before=snap(),d=curDate;const ws=w();ws.entries=ws.entries.filter(x=>x.id!==b.dataset.e);save();closeSheet();renderLog();toast('Exercise removed',()=>restore(d,before));break}
     case 'addEx':openPicker(exId=>{addEntry(exId,[{r:null,w:null,s:null}]);save();renderLog()});break;
-    case 'pk':{const f=pickCb;pickCb=null;closeSheet();f&&f(b.dataset.id);break}
+    case 'pk':{let id=b.dataset.id;if(id.startsWith('cat:')){const ex=ensureEx(CATN[normName(id.slice(4))]);id=ex.id;save()}const f=pickCb;pickCb=null;closeSheet();f&&f(id);break}
     case 'pkNew':{const ex=newExercise($('#pkSearch').value);save();const f=pickCb;pickCb=null;closeSheet();f&&f(ex.id);break}
     case 'pickTpl':openSheet(`<h2>Start a template</h2>${S.templates.map(t=>`<button class="pick" data-act="useTpl" data-id="${t.id}">${esc(t.name)}<small>${esc(t.items.map(i=>exName(i.ex)).join(', '))}</small></button>`).join('')}`);break;
     case 'useTpl':closeSheet();useTemplate(b.dataset.id);break;
     case 'goSet':{const to=b.dataset.to;tab='me';render();setTimeout(()=>{const t=document.getElementById(to);t&&t.scrollIntoView({block:'start'})},50);break}
     case 'readSum':{const t=$('#sumText').value;if(!t.trim()){toast('Paste a summary or choose a screenshot first');return}summaryFlow(t);break}
     case 'saveDraft':syncDraft();if(draftKind==='food')commitFood();else if(draftKind==='body')commitBody();else commitDraft();break;
-    case 'editFood':{const f=b.dataset.id?(S.food[curDate]||[]).find(x=>x.id===b.dataset.id):null;foodSheet(f);break}
+    case 'editFood':{const f=b.dataset.id?(S.food[curDate]||[]).find(x=>x.id===b.dataset.id):null;foodSheet(f,b.dataset.ml);break}
+    case 'mealPick':{mealPick=b.dataset.k;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));break}
     case 'saveFood':{
       const name=$('#fName').value.trim(),cal=$('#fCal').value,p=$('#fP').value;
       if(!name&&cal===''&&p===''){toast('Enter a food or its numbers');return}
-      const it={name:name||'Food',cal:cal===''?null:Number(cal),p:p===''?null:Number(p)};
+      const old=b.dataset.id?(S.food[curDate]||[]).find(x=>x.id===b.dataset.id):null;
+      const it={name:name||'Food',cal:cal===''?null:Number(cal),p:p===''?null:Number(p),est:false};
+      if(old&&old.est&&it.cal===old.cal&&it.p===old.p&&it.name===old.name)it.est=true;
+      if(mealPick)it.ml=mealPick;
+      if(it.cal==null&&name){const e=estimateFood(tr(name));if(e){it.cal=e.cal;if(it.p==null)it.p=e.p;it.est=true;it.name=e.food.name+', '+e.grams+' g'}}
       const before=snap(),d=curDate;S.food[d]=S.food[d]||[];
       if(b.dataset.id){const f=S.food[d].find(x=>x.id===b.dataset.id);Object.assign(f,it)}else S.food[d].push(Object.assign({id:uid()},it));
-      save();closeSheet();renderLog();if(!b.dataset.id)toast('Food added',()=>restore(d,before));break}
+      save();closeSheet();renderLog();if(!b.dataset.id)toast(it.est?'Food added (≈ estimated)':it.cal==null?'Added without calories: I don’t know this food':'Food added',()=>restore(d,before));break}
     case 'delFood':{const before=snap(),d=curDate;S.food[d]=(S.food[d]||[]).filter(x=>x.id!==b.dataset.id);if(!S.food[d].length)delete S.food[d];save();renderLog();toast('Food deleted',()=>restore(d,before));break}
     case 'toggleHist':openHist=openHist===b.dataset.d?null:b.dataset.d;renderHist();break;
     case 'openDay':curDate=b.dataset.d;if(hasWorkout(curDate))tab='today';else if(hasFood(curDate))tab='food';else{tab='prog';progSeg='body'}render();window.scrollTo(0,0);break;
@@ -2199,7 +2832,7 @@ document.addEventListener('click',e=>{
     case 'saveEx':{
       const name=$('#eName').value.trim();if(!name){toast('Give it a name');return}
       const id=b.dataset.id;const ex=id?exById(id):newExercise(name);
-      ex.name=name;ex.group=$('#eGroup').value.trim();ex.type=$('#eType').value;
+      ex.name=name;ex.group=$('#eGroup').value;ex.type=$('#eType').value;ex.eqDefault=$('#eEq').value;
       ex.aliases=$('#eAl').value.split(',').map(x=>x.trim()).filter(Boolean);
       save();closeSheet();render();break}
     case 'delEx':{const id=b.dataset.id;const used=Object.values(S.workouts).some(wk=>wk.entries.some(en=>en.ex===id));
@@ -2222,13 +2855,21 @@ document.addEventListener('click',e=>{
       const i=S.templates.findIndex(t=>t.id===tplDraft.id);if(i>=0)S.templates[i]=tplDraft;else S.templates.push(tplDraft);save();closeSheet();render();break}
     case 'tplRemove':{const id=tplDraft.id;closeSheet();askConfirm('Delete this template?','Delete',()=>{S.templates=S.templates.filter(t=>t.id!==id);save();render()});break}
     case 'export':exportData();break;
+    case 'scan':openScan();break;
+    case 'bcLook':{const v=$('#bcCode').value;stopScan();bcLookup(v);break}
+    case 'prSet':{$('#prG').value=b.dataset.g;prTotal();break}
+    case 'prAdd':{const pr=curProduct,g=Number($('#prG').value)||0;if(!pr||!g){toast('Enter how many grams');return}const before=snap(),d=curDate;S.food[d]=S.food[d]||[];
+      S.food[d].push({id:uid(),name:`${pr.name}${pr.brand?' ('+pr.brand+')':''}, ${g} g`,cal:Math.round(pr.k*g/100),p:pr.p!=null?Math.round(pr.p*g/10)/10:null,src:'label',ml:mealPick||mealNow()});
+      save();closeSheet();tab='food';render();toast('Added from label',()=>restore(d,before));break}
+    case 'npSave':{const k=Number($('#npK').value),p=$('#npP').value===''?null:Number($('#npP').value),nm=$('#npName').value.trim()||'Product';if(!(k>=0)||$('#npK').value===''){toast('Enter kcal per 100 g');return}
+      S.myProducts=S.myProducts||{};S.myProducts[b.dataset.code]={name:nm,brand:'',k,p,serving:null};save();productSheet({code:b.dataset.code,name:nm,brand:'',k,p,mine:true});break}
     case 'useProt':S.settings.protT=Number(b.dataset.v);S.settings.protMax=Number(b.dataset.max)||null;save();renderLog();toast('Daily protein goal set to '+num(S.settings.protT)+(S.settings.protMax?'–'+num(S.settings.protMax):'')+' g');break;
     case 'menus':openMenus();break;
     case 'menuAll':newMenus();openMenus();break;
     case 'menuDay':newMenus(Number(b.dataset.i));openMenus();break;
     case 'menuNo':{const k=b.dataset.k;S.settings.menuNo=Object.assign({},S.settings.menuNo||{});S.settings.menuNo[k]=!S.settings.menuNo[k];newMenus();openMenus();break}
     case 'menuLog':{const i=Number(b.dataset.i),d=curDate,before=snap();S.food[d]=S.food[d]||[];
-      for(const [name,its] of S.menus.days[i])for(const it of its){const f=FOOD[it.id];S.food[d].push({id:uid(),name:`${f.en} (${f.az}), ${portionText(it)}`,cal:Math.round(f.kcal*it.m),p:Math.round(f.p*it.m*10)/10})}
+      for(const [name,its] of S.menus.days[i])for(const it of its){const f=FOOD[it.id];S.food[d].push({id:uid(),name:`${f.en} (${f.az}), ${portionText(it)}`,cal:Math.round(f.kcal*it.m),p:Math.round(f.p*it.m*10)/10,ml:{Breakfast:'b',Lunch:'l',Dinner:'d',Snack:'s'}[name]||'s'})}
       save();closeSheet();tab='food';render();toast('Logged Day '+(i+1)+' to Food',()=>restore(d,before));break}
     case 'useCal':S.settings.calT=Number(b.dataset.v);save();renderLog();toast('Daily calorie target set to '+num(S.settings.calT)+' kcal');break;
     case 'wipe':askConfirm('Erase all workouts, food, measurements and settings on this phone?','Erase',()=>{S=defaultState();save();applyTheme();curDate=todayS();render();toast('All data erased')});break;
