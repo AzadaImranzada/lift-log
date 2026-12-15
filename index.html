@@ -173,7 +173,9 @@ nav svg{width:24px;height:24px}
 #toast button{color:var(--acc);font-weight:700}
 #sheetWrap{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 #sheet{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
-#sheet h2{font-size:20px;margin-bottom:12px}
+#sheet h2{font-size:20px;margin-bottom:12px;padding-right:52px}
+.sheetX{position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;margin:-6px -4px 0 8px;border-radius:50%;background:var(--field);font-size:24px;line-height:1}
+.calhead h2{padding-right:0!important}
 .pv{background:var(--field);border-radius:12px;padding:10px;margin-bottom:10px}
 .pv .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .pv label{font-size:12px;color:var(--mute);display:block}
@@ -542,7 +544,7 @@ const DEFAULT_M=[
  ['Forearm','length','forearms'],
 ];
 const mkM=()=>DEFAULT_M.map(([name,kind,al])=>({id:uid(),name,kind,aliases:al.split(',').map(x=>x.trim()).filter(Boolean)}));
-const DEF_SETTINGS={name:'SkillSet',sex:null,age:null,heightCm:null,activity:null,unit:'kg',lunit:'cm',step:2.5,rest:90,autoRest:true,confirm:true,lang:'en-US',theme:'auto',accent:'#ff5a36',calT:null,protT:null};
+const DEF_SETTINGS={name:'SkillSet',protPerKg:'1.6',menuNo:{},sex:null,age:null,heightCm:null,activity:null,unit:'kg',lunit:'cm',step:2.5,rest:90,autoRest:true,confirm:true,lang:'en-US',theme:'auto',accent:'#ff5a36',calT:null,protT:null};
 function defaultState(){
   const d={v:3,settings:Object.assign({},DEF_SETTINGS),exercises:DEFAULT_EX.map(mkEx),measures:mkM(),templates:[],workouts:{},food:{},body:{}};
   seedV3(d);return d;
@@ -696,7 +698,7 @@ function renderFood(){
   const targets=`<div class="card">${bar('Calories',t.cal,st.calT,'kcal')}${bar('Protein',t.p,st.protT,'g')}${!st.calT&&!st.protT?'<button class="btn sm" data-act="goSet" data-to="foodSec" style="margin-top:6px">Set daily targets</button>':''}</div>`;
   const list=items.length?`<div class="card">${items.map(f=>`<div class="list-item"><button class="t fbtn" data-act="editFood" data-id="${f.id}">${esc(f.name||'Food')}<small>${f.cal!=null?num(f.cal)+' kcal':'no calories'}${f.p!=null?' · '+(+f.p.toFixed(1))+' g protein':''}</small></button><button class="x" data-act="delFood" data-id="${f.id}" aria-label="Delete">×</button></div>`).join('')}</div>`
     :`<div class="card empty"><div class="big">Nothing eaten logged</div><div class="mute">Say or type the food with its numbers.</div><div class="hint">“oats 300 calories 10 protein”</div><div class="hint">“protein shake 120 kcal 24 g protein”</div></div>`;
-  $('#v-log').innerHTML=targets+list+`<div class="row"><button class="btn grow" data-act="editFood">+ Add food</button></div>`;
+  $('#v-log').innerHTML=targets+list+`<div class="row"><button class="btn grow" data-act="editFood">+ Add food</button><button class="btn grow" data-act="menus">Menu ideas</button></div>`;
   $('#sumLine').textContent=items.length?`${items.length} items`:'';
 }
 function foodSheet(f){
@@ -761,8 +763,162 @@ function calcCard(){
     e.cuts.map(c=>`<div class="row2"><div><b>${c.n}</b> <span class="small mute">−${Math.round(c.p*100)}% · −${num(c.def)} kcal</span><br><span class="small mute">about ${wk(c.wk)} ${wu} a week${c.clamped?' · held at the safe minimum':''}</span></div><div style="text-align:right"><b>${num(c.kcal)}</b> kcal<br><button class="btn sm" data-act="useCal" data-v="${c.kcal}" style="margin-top:4px">${S.settings.calT===c.kcal?'Your target':'Use as target'}</button></div></div>`).join('');
   return `<div class="card calc"><h3 style="margin-bottom:6px">BMI and calories</h3><div class="small mute" style="margin-bottom:4px">Using ${esc(fmtW(e.w.kg))} from ${esc(shortDate(e.w.d))}.</div>
   ${rows.map(([l,v])=>`<div class="row2"><div>${l}</div><div>${v}</div></div>`).join('')}
-  <h3 style="margin:14px 0 2px">Cut options</h3>${cuts}
+  ${(()=>{const pg=proteinGoal();return pg?`<div class="row2"><div>Protein goal <span class="small mute">(${pg.f} g/kg${pg.note?', '+esc(pg.note):''})</span></div><div style="text-align:right"><b class="big2">${num(pg.g)}</b> g<br><button class="btn sm" data-act="useProt" data-v="${pg.g}" style="margin-top:4px">${S.settings.protT===pg.g?'Your target':'Use as target'}</button></div></div>`:''})()}
+  <h3 style="margin:14px 0 2px">Cut options</h3>${cuts}${e.bmi<18.5?'':'<button class="btn acc" data-act="menus" style="width:100%;margin-top:10px">See 3-day menu ideas</button>'}
   <div class="small mute" style="margin-top:10px">Rough estimates using the Mifflin–St Jeor formula and about 7,700 kcal per kg of body fat. Cuts never go below ${num(e.floor)} kcal. Real needs vary, so this isn't medical advice.</div></div>`;
+}
+
+/* ---------- protein goal + menu ideas ---------- */
+function proteinGoal(){
+  const st=S.settings,w=latestWeight();if(!w)return null;
+  const f=parseFloat(st.protPerKg)||1.6;let ref=w.kg,note='';
+  if(st.heightCm){const bmi=w.kg/((st.heightCm/100)**2);if(bmi>=30){ref=25*(st.heightCm/100)**2;note='uses a healthy reference weight of '+fmtW(ref)+' because BMI is 30 or more'}}
+  return {g:Math.round(f*ref),f,ref,note};
+}
+/* id, English, Azerbaijani, role, grams per portion, count label (or ''), kcal, protein, tags, approx */
+const FOODS=[
+ ['egg','Eggs','Yumurta','bp',50,'egg',78,6.3,'egg'],
+ ['eggw','Egg whites','Yumurta ağı','bp',100,'',52,10.9,'egg'],
+ ['kesmik','Cottage cheese 5%','Kəsmik 5%','bp',150,'',182,24,'dairy'],
+ ['suzme','Strained yogurt','Süzmə','bp',150,'',110,14.9,'dairy'],
+ ['pendir','White brined cheese','Ağ pendir','bpx',30,'',79,4.3,'dairy'],
+ ['chicken','Chicken breast','Toyuq döş əti','mp',100,'',165,31,'meat'],
+ ['turkey','Turkey breast','Hind quşu döş əti','mp',100,'',136,29.5,'meat'],
+ ['tuna','Tuna in water','Tuna','mp',120,'can',139,30.6,'fish'],
+ ['lamb','Lean lamb kebab','Quzu tikə','mp',100,'',191,28.3,'meat'],
+ ['sturgeon','Grilled sturgeon','Nərə balığı','mp',100,'',135,20.7,'fish'],
+ ['soup','Lentil soup','Mərci şorbası','soup',300,'bowl',200,11,'',1],
+ ['buckwheat','Buckwheat','Qarabaşaq','carb',150,'',138,5.1,''],
+ ['bulgur','Bulgur','Bulqur','carb',150,'',125,4.6,''],
+ ['rice','White rice','Düyü','carb',150,'',195,4,''],
+ ['lentils','Lentils','Mərci','carb',150,'',174,13.5,''],
+ ['chickpeas','Chickpeas','Noxud','carb',100,'',164,8.9,''],
+ ['lavash','Lavash','Lavaş','bread',30,'',83,2.7,''],
+ ['bread','Wholewheat bread','Kəpəkli çörək','bread',40,'slice',101,5,''],
+ ['salad','Shepherd’s salad, no oil','Çoban salatı','veg',200,'',36,1.6,'',1],
+ ['greens','Fresh herbs','Göyərti','greens',30,'',10,1,''],
+ ['greenbeans','Green beans','Yaşıl lobya','veg',150,'',53,2.8,''],
+ ['mushrooms','Mushrooms, cooked','Göbələk','veg',150,'',42,3.3,''],
+ ['spinach','Spinach, cooked','İspanaq','veg',150,'',35,4.5,''],
+ ['eggplant','Grilled eggplant','Badımcan','veg',150,'',52,1.2,''],
+ ['qatiq','Yogurt','Qatıq','dairy',200,'',122,7,'dairy'],
+ ['kefir','Low-fat kefir','Az yağlı kefir','dairy',250,'',103,9.5,'dairy'],
+ ['dovga','Dovğa','Dovğa','dairy',250,'',125,6,'dairy',1],
+ ['apple','Apple','Alma',"fruit",182,'',95,0.5,''],
+ ['pear','Pear','Armud','fruit',178,'',101,0.6,''],
+ ['orange','Orange','Portağal','fruit',131,'',62,1.2,''],
+ ['mandarin','Mandarins','Naringi','fruit',88,'piece',47,0.7,''],
+ ['banana','Banana','Banan','fruit',118,'',105,1.3,''],
+ ['pomegranate','Pomegranate seeds','Nar','fruit',100,'',83,1.7,''],
+ ['persimmon','Persimmon','Xurma','fruit',168,'',118,1,''],
+ ['grapes','Grapes','Üzüm','fruit',150,'',104,1.1,''],
+ ['strawberries','Strawberries','Çiyələk','fruit',150,'',48,1,''],
+ ['figs','Fresh figs','Əncir','fruit',50,'piece',37,0.4,''],
+ ['watermelon','Watermelon','Qarpız','fruit',300,'',90,1.8,''],
+ ['walnuts','Walnuts','Qoz','nut',15,'',98,2.3,''],
+ ['hazelnuts','Hazelnuts','Fındıq','nut',15,'',94,2.3,''],
+ ['almonds','Almonds','Badam','nut',15,'',87,3.2,''],
+ ['olive','Olive oil','Zeytun yağı','fat',5,'tsp',44,0,''],
+ ['sunflower','Sunflower oil','Günəbaxan yağı','fat',5,'tsp',44,0,''],
+ ['ghee','Ghee','Əridilmiş kərə yağı','fat',5,'tsp',45,0,'dairy'],
+ ['butter','Butter','Kərə yağı','fat',5,'tsp',36,0,'dairy'],
+].map(([id,en,az,role,g,unit,kcal,p,tags,approx])=>({id,en,az,role,g,unit,kcal,p,tags:tags?tags.split(','):[],approx:!!approx}));
+const FOOD=Object.fromEntries(FOODS.map(f=>[f.id,f]));
+const fLabel=f=>`${f.en} (${f.az})${f.approx?' ≈':''}`;
+function pool(role,excl){const blocked=S.settings.menuNo||{};return FOODS.filter(f=>f.role===role&&!f.tags.some(t=>blocked[t])&&!(excl||[]).includes(f.id))}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function portionText(it){
+  const f=FOOD[it.id],m=it.m,grams=Math.round(f.g*m);
+  if(f.unit==='tsp')return `${m} tsp`;
+  if(f.unit==='egg')return `${m} egg${m>1?'s':''}`;
+  if(f.unit==='can')return `${m} can${m>1?'s':''} (${grams} g drained)`;
+  if(f.unit==='bowl')return `${m} bowl${m>1?'s':''} (${grams} g)`;
+  if(f.unit==='slice')return `${m} slice${m>1?'s':''} (${grams} g)`;
+  if(f.unit==='piece')return `${m} (${grams} g)`;
+  if(f.role==='fruit'&&!f.unit)return m===1?`1 (${grams} g)`:`${grams} g`;
+  return `${grams} g`;
+}
+const STEP={egg:[1,1,4],can:[0.5,0.5,1.5],tsp:[1,1,2],slice:[1,1,3],piece:[1,1,4],bowl:[0.5,0.5,1.5]};
+function stepOf(f){if(STEP[f.unit])return STEP[f.unit];if(f.role==='mp')return [0.5,1,2.5];if(f.role==='fruit')return [0.5,0.5,2];if(f.role==='veg'||f.role==='greens')return [0.5,1,1.5];return [0.5,0.5,2.5]}
+function makeDay(used){
+  const no=x=>x.filter(f=>!used.has(f.id)).length?x.filter(f=>!used.has(f.id)):x;
+  let mp=pool('mp');if(!mp.length)mp=[FOOD.lentils,FOOD.chickpeas].filter(f=>!f.tags.some(t=>(S.settings.menuNo||{})[t]));
+  let bp=pool('bp');if(!bp.length)bp=[FOOD.lentils];
+  const meals=[];
+  const b=[{id:pick(no(bp)).id,m:1}];const bx=pool('bpx');if(bx.length&&Math.random()<0.5)b.push({id:pick(bx).id,m:1});
+  b.push({id:pick(pool('bread')).id,m:1},{id:pick([FOOD.greens,FOOD.salad]).id,m:1});
+  meals.push(['Breakfast',b]);
+  const lunchP=pick(no(mp));used.add(lunchP.id);
+  const soup=pool('soup');
+  const m0=f=>f.role==='mp'&&!f.unit?1.5:1;
+  const l=[{id:lunchP.id,m:m0(lunchP)}];
+  if(soup.length&&Math.random()<0.3)l.unshift({id:soup[0].id,m:1});else l.push({id:pick(pool('carb')).id,m:1});
+  const lv=pick(pool('veg'));l.push({id:lv.id,m:1});const fat=pool('fat');if(fat.length)l.push({id:pick(fat).id,m:1});
+  meals.push(['Lunch',l]);
+  const dinP=pick(mp.filter(f=>f.id!==lunchP.id).length?no(mp.filter(f=>f.id!==lunchP.id)):mp);used.add(dinP.id);
+  const vegs=pool('veg').filter(v=>v.id!==lv.id);const v1=pick(vegs);const d=[{id:dinP.id,m:m0(dinP)},{id:v1.id,m:1},{id:pick(vegs.filter(v=>v.id!==v1.id).length?vegs.filter(v=>v.id!==v1.id):vegs).id,m:1}];
+  if(fat.length)d.push({id:pick(fat).id,m:1});
+  const dairy=pool('dairy');if(dairy.length&&Math.random()<0.5)d.push({id:pick(dairy).id,m:1});
+  meals.push(['Dinner',d]);
+  const sn=[{id:pick(no(pool('fruit'))).id,m:1}];used.add(sn[0].id);
+  const sx=[...pool('nut'),...pool('dairy').filter(f=>f.id!=='dovga'),...pool('bp').filter(f=>f.id==='kesmik'||f.id==='suzme')];if(sx.length)sn.push({id:pick(sx).id,m:1});
+  meals.push(['Snack',sn]);
+  return meals;
+}
+function dayTot(meals){let k=0,p=0;for(const [,its] of meals)for(const it of its){const f=FOOD[it.id];k+=f.kcal*it.m;p+=f.p*it.m}return {k,p}}
+const it_m=it=>(it.m-1)*3;
+function fitDay(meals,K,P){
+  const items=meals.flatMap(([,its])=>its);let extra=0;
+  for(let n=0;n<120;n++){
+    const t=dayTot(meals);
+    const can=(it,dir)=>{const [st,mn,mx]=stepOf(FOOD[it.id]);return dir>0?it.m+st<=mx+1e-9:it.m-st>=mn-1e-9};
+    const bump=(it,dir)=>{it.m=Math.round((it.m+dir*stepOf(FOOD[it.id])[0])*10)/10};
+    const dens=it=>FOOD[it.id].p/Math.max(1,FOOD[it.id].kcal);
+    if(P&&t.p<P*0.95){const c=items.filter(it=>dens(it)>0.08&&can(it,1)).sort((a,b)=>dens(b)-dens(a));if(c.length&&t.k+FOOD[c[0].id].kcal*stepOf(FOOD[c[0].id])[0]<=K*1.08){bump(c[0],1);continue}}
+    if(P&&t.p>P*1.12){const c=items.filter(it=>dens(it)>0.08&&can(it,-1)).sort((a,b)=>((FOOD[a.id].role==='mp')-(FOOD[b.id].role==='mp'))||FOOD[b.id].p-FOOD[a.id].p);if(c.length&&t.p-FOOD[c[0].id].p*stepOf(FOOD[c[0].id])[0]>=P*0.97){bump(c[0],-1);continue}}
+    if(t.k>K*1.04){const c=items.filter(it=>can(it,-1)&&!(P&&dens(it)>0.08&&t.p<P*1.02)).sort((a,b)=>dens(a)-dens(b));if(c.length){bump(c[0],-1);continue}
+      const c2=items.filter(it=>can(it,-1)).sort((a,b)=>dens(a)-dens(b));if(c2.length){bump(c2[0],-1);continue}break}
+    if(t.k<K*0.96){const pr={carb:0,bread:1,fruit:2,soup:3,dairy:4,nut:5,fat:6};
+      const c=items.filter(it=>can(it,1)&&FOOD[it.id].role in pr&&!(P&&t.p>=P&&dens(it)>0.06)).sort((a,b)=>(pr[FOOD[a.id].role]+it_m(a))-(pr[FOOD[b.id].role]+it_m(b)));
+      const c2=c.length?c:items.filter(it=>can(it,1)&&!(P&&dens(it)>0.08&&t.p>P));if(c2.length){bump(c2[0],1);continue}
+      if(extra<3){extra++;const dn=meals.find(x=>x[0]==='Dinner')[1],sn=meals.find(x=>x[0]==='Snack')[1];
+        if(!dn.some(it=>FOOD[it.id].role==='carb')){const c3=pool('carb');if(c3.length){const it={id:pick(c3).id,m:1};dn.push(it);items.push(it);continue}}
+        const nuts=pool('nut').filter(f=>!sn.some(it=>it.id===f.id));if(nuts.length){const it={id:pick(nuts).id,m:1};sn.push(it);items.push(it);continue}
+        const fr=pool('fruit').filter(f=>!sn.some(it=>it.id===f.id));if(fr.length){const it={id:pick(fr).id,m:1};sn.push(it);items.push(it);continue}}
+      break}
+    break;
+  }
+  return meals;
+}
+function menuTargets(){
+  const e=energy();let K=S.settings.calT,src='your daily calorie target';
+  if(!K&&!e.missing){K=e.cuts[1].kcal;src='the moderate cut'}
+  if(!K)return null;
+  const floor=e.missing?1200:e.floor;if(K<floor)K=floor;
+  const pg=proteinGoal();const P=S.settings.protT||(pg&&pg.g)||null;
+  return {K,P,src};
+}
+function newMenus(which){
+  const t=menuTargets();if(!t)return;
+  const used=new Set();
+  if(!S.menus||which==null)S.menus={days:[0,1,2].map(()=>fitDay(makeDay(used),t.K,t.P)),K:t.K,P:t.P};
+  else S.menus.days[which]=fitDay(makeDay(used),t.K,t.P);
+  S.menus.K=t.K;S.menus.P=t.P;save();
+}
+function openMenus(){
+  const t=menuTargets();
+  if(!t){openSheet(`<h2>Menu ideas</h2><div class="small mute" style="margin-bottom:12px">Set a daily calorie target first, or fill in your profile so the app can work one out.</div><button class="btn acc" data-act="goSet" data-to="profSec" style="width:100%">Set up profile</button>`);return}
+  if(!S.menus||S.menus.K!==t.K||S.menus.P!==t.P)newMenus();
+  const no=S.settings.menuNo||{};
+  const chip=(k,l)=>`<button class="btn sm${no[k]?' acc':''}" data-act="menuNo" data-k="${k}">${no[k]?'✓ ':''}${l}</button>`;
+  openSheet(`<h2>3-day menu ideas</h2>
+  <div class="small mute">Aiming for about <b>${num(t.K)} kcal</b>${t.P?` and <b>${num(t.P)} g protein</b>`:''} a day (${esc(t.src)}).</div>
+  <div class="row" style="margin:10px 0"><span class="small mute">Leave out:</span>${chip('fish','Fish')}${chip('dairy','Dairy')}${chip('egg','Eggs')}${chip('meat','Meat')}</div>
+  ${S.menus.days.map((meals,i)=>{const tt=dayTot(meals);return `<div class="pv"><div class="row" style="justify-content:space-between"><b>Day ${i+1}</b><span class="small"><b>${num(tt.k)}</b> kcal · <b>${num(tt.p)}</b> g protein</span></div>
+    ${meals.map(([name,its])=>{const mt=dayTot([[name,its]]);return `<div style="margin-top:8px"><div class="small mute">${name} · ${num(mt.k)} kcal · ${num(mt.p)} g</div>${its.map(it=>{const f=FOOD[it.id];return `<div style="font-size:15px">${esc(fLabel(f))} <span class="mute">${esc(portionText(it))}</span></div>`}).join('')}</div>`}).join('')}
+    <div class="row" style="margin-top:10px"><button class="btn sm" data-act="menuDay" data-i="${i}">New Day ${i+1}</button><button class="btn sm" data-act="menuLog" data-i="${i}">Log to ${curDate===todayS()?'today':esc(shortDate(curDate))}</button></div></div>`}).join('')}
+  <button class="btn acc" data-act="menuAll" style="width:100%;margin-top:4px">New menus for all 3 days</button>
+  <div class="small mute" style="margin-top:10px">Ideas to fit your targets, using standard nutrition values (USDA and Russian food tables). Home-cooked dishes marked ≈ vary by recipe. Swap foods freely. This isn't medical advice: if you have a health condition, check with a doctor or dietitian.</div>`);
 }
 
 /* ---------- HISTORY ---------- */
@@ -958,6 +1114,7 @@ function renderSet(){
     <div class="opt"><label>Sex</label>${seg('sex',[['female','Female'],['male','Male']])}</div>
     <div class="opt"><label for="o-age">Age</label><input id="o-age" type="number" min="10" max="100" inputmode="numeric" data-num="age" value="${st.age??''}"></div>
     <div class="opt"><label for="o-ht">Height (${st.lunit})</label><input id="o-ht" type="number" min="1" step="any" inputmode="decimal" data-ht="1" value="${st.heightCm?(st.lunit==='cm'?+st.heightCm.toFixed(1):+(st.heightCm/CM_PER_IN).toFixed(1)):''}"></div>
+    <div class="opt"><label for="o-ppk">Protein per kg body weight</label><select id="o-ppk" data-sel="protPerKg">${[1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2].map(v=>`<option value="${v}" ${(parseFloat(st.protPerKg)||1.6)===v?'selected':''}>${v.toFixed(1)} g/kg</option>`).join('')}</select></div>
     <div class="opt" style="flex-wrap:wrap"><label for="o-act">Activity level</label><select id="o-act" data-sel="activity" style="max-width:100%">${st.activity?'':'<option value="" selected disabled>Choose</option>'}${ACT.map(([v,l])=>`<option value="${v}" ${st.activity===v?'selected':''}>${l}</option>`).join('')}</select></div>
   </div>
   <div class="card set-sec"><h2>Rest timer</h2>
@@ -993,7 +1150,7 @@ function renderSet(){
 
 /* ---------- sheet / toast ---------- */
 let sheetClose=null;
-function openSheet(html,onClose){$('#sheet').innerHTML=html;$('#sheetWrap').classList.remove('hidden');sheetClose=onClose||null}
+function openSheet(html,onClose){$('#sheet').innerHTML='<button class="sheetX" data-act="close" aria-label="Close">×</button>'+html;$('#sheetWrap').classList.remove('hidden');sheetClose=onClose||null}
 function closeSheet(){$('#sheetWrap').classList.add('hidden');$('#sheet').innerHTML='';const f=sheetClose;sheetClose=null;f&&f()}
 $('#sheetWrap').addEventListener('click',e=>{if(e.target.id==='sheetWrap')closeSheet()});
 let toastT=null,toastUndo=null;
@@ -1386,6 +1543,14 @@ document.addEventListener('click',e=>{
       const i=S.templates.findIndex(t=>t.id===tplDraft.id);if(i>=0)S.templates[i]=tplDraft;else S.templates.push(tplDraft);save();closeSheet();render();break}
     case 'tplRemove':{const id=tplDraft.id;closeSheet();askConfirm('Delete this template?','Delete',()=>{S.templates=S.templates.filter(t=>t.id!==id);save();render()});break}
     case 'export':exportData();break;
+    case 'useProt':S.settings.protT=Number(b.dataset.v);save();renderLog();toast('Daily protein target set to '+num(S.settings.protT)+' g');break;
+    case 'menus':openMenus();break;
+    case 'menuAll':newMenus();openMenus();break;
+    case 'menuDay':newMenus(Number(b.dataset.i));openMenus();break;
+    case 'menuNo':{const k=b.dataset.k;S.settings.menuNo=Object.assign({},S.settings.menuNo||{});S.settings.menuNo[k]=!S.settings.menuNo[k];newMenus();openMenus();break}
+    case 'menuLog':{const i=Number(b.dataset.i),d=curDate,before=snap();S.food[d]=S.food[d]||[];
+      for(const [name,its] of S.menus.days[i])for(const it of its){const f=FOOD[it.id];S.food[d].push({id:uid(),name:`${f.en} (${f.az}), ${portionText(it)}`,cal:Math.round(f.kcal*it.m),p:Math.round(f.p*it.m*10)/10})}
+      save();closeSheet();seg='food';tab='log';render();toast('Logged Day '+(i+1)+' to Food',()=>restore(d,before));break}
     case 'useCal':S.settings.calT=Number(b.dataset.v);save();renderLog();toast('Daily calorie target set to '+num(S.settings.calT)+' kcal');break;
     case 'wipe':askConfirm('Erase all workouts, food, measurements and settings on this phone?','Erase',()=>{S=defaultState();save();applyTheme();curDate=todayS();render();toast('All data erased')});break;
     case 'tadd':tEnd+=Number(b.dataset.s)*1000;tick();break;
