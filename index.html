@@ -478,6 +478,18 @@ nav button.on svg{color:var(--accink)}
 .step{display:flex;gap:4px}.step button{width:34px;height:34px;border-radius:10px;background:var(--field);font-size:18px;font-weight:700}
 .macts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .insight{display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--lime) 22%,var(--card));border-radius:16px;padding:12px 14px;margin:4px 0 10px;font-size:14px}
+.msg{width:100%;height:auto;display:block;margin:2px 0 4px;overflow:visible}
+.msgtrack{fill:none;stroke:var(--field);stroke-width:16;stroke-linecap:round}.msgfill{fill:none;stroke:var(--forest);stroke-width:16;stroke-linecap:round}
+.msgtick{stroke:var(--mute);stroke-width:1.4;opacity:.45}
+.msm{fill:var(--card);stroke:var(--line);stroke-width:2.5}.msm.done{fill:var(--forest);stroke:var(--lime)}.msm.next{fill:var(--lime);stroke:var(--forest);stroke-width:3}
+.mschk{fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.msl{font-size:12px;font-weight:750;fill:var(--mute)}.msl.next{fill:var(--ink);font-weight:850}
+.msneedle{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}.mshub{fill:var(--ink)}.mshub2{fill:var(--lime)}
+.msend{font-size:11px;font-weight:700;fill:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.msendv{font-size:13px;font-weight:800;fill:var(--ink)}.msendv.done{fill:var(--forest)}:root[data-theme=dark] .msendv.done{fill:var(--lime)}
+.msbig{font-size:34px;font-weight:850;fill:var(--ink);letter-spacing:-.02em}.mssub{font-size:12px;fill:var(--mute)}
+:root[data-theme=dark] .msgfill{stroke:var(--lime)}
+.msstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.msstats div{background:var(--field);border-radius:12px;padding:8px 10px}.msstats b{display:block;font-size:16px}.msstats span{font-size:11.5px;color:var(--mute)}
 .msrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.msrow b{min-width:72px}
 .msdot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--field);flex:none}
 .msrow.done .msdot{background:var(--forest);color:var(--lime)}.msrow.next .msdot{background:var(--lime);color:#17261f}.msrow.done b{color:var(--mute);text-decoration:line-through}
@@ -2591,13 +2603,14 @@ function openAdapt(){const r=adaptive();
   <div class="small mute" style="margin-top:12px;line-height:1.5">How it works: if you ate ${r.ok?num(r.avg):'a known amount'} kcal a day and your weight ${r.ok?(r.rate<0?'went down':r.rate>0?'went up':'stayed the same'):'changed'}, the difference tells the app how much you really burn. Each kg of weight change counts as about 7,700 kcal. Formulas can be off by a few hundred calories for a person; this uses your own data instead. Not medical advice.</div>`)}
 
 /* ---------- weight milestones (like Happy Scale): the goal split into small steps, judged on the smoothed trend ---------- */
-const msStepKg=()=>Number(S.settings.msStep)||(U()==='kg'?2:5*KG_PER_LB);
+function msStepKg(start,goal){const kgU=U()==='kg',d=Math.abs(kgU?start-goal:(start-goal)/KG_PER_LB),opts=kgU?[1,2,5,10]:[2,5,10,20];
+  const st=opts.find(o=>d/o<=6)||opts[opts.length-1];return kgU?st:st*KG_PER_LB}
 function msInfo(){const wm=S.measures.find(m=>!m.archived&&m.kind==='weight'&&normName(m.name)==='weight')||S.measures.find(m=>!m.archived&&m.kind==='weight');
   if(!wm)return {ok:false,why:'weight'};
   const pts=Object.keys(S.body).filter(d=>S.body[d][wm.id]!=null).sort().map(d=>({d,v:S.body[d][wm.id]}));
   if(!pts.length)return {ok:false,why:'weight'};
   if(wm.goal==null)return {ok:false,why:'goal'};
-  const start=pts[0].v,goal=wm.goal,dir=goal<start?-1:1,step=msStepKg();
+  const start=pts[0].v,goal=wm.goal,dir=goal<start?-1:1,step=msStepKg(start,goal);
   if(Math.abs(goal-start)<0.3)return {ok:false,why:'close'};
   /* milestones on round numbers in the user's unit (70, 68, 66 kg…), then the goal itself */
   const kgU=U()==='kg',toD=v=>kgU?v:v/KG_PER_LB,fromD=v=>kgU?v:v*KG_PER_LB,sD=toD(start),gD=toD(goal),stD=+toDisp(step)||1;
@@ -2613,18 +2626,27 @@ function msInfo(){const wm=S.measures.find(m=>!m.archived&&m.kind==='weight'&&no
     let sxy=0,sxx=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2});const sl=sxx?sxy/sxx:0;
     const days=(list[reached]-cur)/sl;if(sl*dir>0&&days>0&&days<730)eta=addDays(last,Math.round(days))}
   return {ok:true,wm,start,goal,dir,step,list,cur,reached,pct,eta}}
+function msGauge(i){const W=320,H=206,cx=160,cy=134,r=112,span=i.start-i.goal,n=i.list.length;
+  const fr=v=>Math.max(0,Math.min(1,(i.start-v)/span)),pt=(f,rr)=>{const a=Math.PI-Math.PI*f;return [cx+rr*Math.cos(a),cy-rr*Math.sin(a)]},P=v=>v.toFixed(1);
+  const arc=(f0,f1,rr)=>{const [x0,y0]=pt(f0,rr),[x1,y1]=pt(f1,rr);return `M${P(x0)},${P(y0)} A${rr},${rr} 0 0 1 ${P(x1)},${P(y1)}`};
+  const pf=i.pct/100;let minor='';for(let k=0;k<=40;k++){const f=k/40,[x0,y0]=pt(f,r-16),[x1,y1]=pt(f,r-(k%5?20:25));minor+=`M${P(x0)},${P(y0)}L${P(x1)},${P(y1)}`}
+  const marks=i.list.map((v,k)=>{const f=fr(v),done=k<i.reached,next=k===i.reached,goal=k===n-1;const [mx,my]=pt(f,r),[lx,ly]=pt(f,r+20);
+    const lab=goal?'':`<text x="${P(lx)}" y="${P(ly+4)}" class="msl${next?' next':''}" text-anchor="${f<0.25?'end':f>0.75?'start':'middle'}">${+toDisp(v)}</text>`;
+    return `<circle cx="${P(mx)}" cy="${P(my)}" r="${next?8:6.5}" class="msm${done?' done':''}${next?' next':''}"/>${done?`<path d="M${P(mx-3)},${P(my)}l2.2,2.4l4,-4.6" class="mschk"/>`:''}${lab}`}).join('');
+  const [nx,ny]=pt(pf,r-32),gdone=i.reached===n;
+  return `<svg viewBox="0 0 ${W} ${H}" class="msg" role="img" aria-label="Progress to goal: ${Math.round(i.pct)} percent, ${i.reached} of ${n} milestones reached">
+  <path d="${arc(0,1,r)}" class="msgtrack"/>${pf>0.002?`<path d="${arc(0,pf,r)}" class="msgfill"/>`:''}<path d="${minor}" class="msgtick"/>${marks}
+  <line x1="${cx}" y1="${cy}" x2="${P(nx)}" y2="${P(ny)}" class="msneedle"/><circle cx="${cx}" cy="${cy}" r="9" class="mshub"/><circle cx="${cx}" cy="${cy}" r="3.5" class="mshub2"/>
+  <text x="${cx-r-8}" y="${cy+26}" class="msend">Start</text><text x="${cx-r-8}" y="${cy+43}" class="msendv">${+toDisp(Math.round(i.start*10)/10)}</text>
+  <text x="${cx+r+8}" y="${cy+26}" class="msend" text-anchor="end">Goal</text><text x="${cx+r+8}" y="${cy+43}" class="msendv${gdone?' done':''}" text-anchor="end">🏆 ${+toDisp(i.goal)}</text>
+  <text x="${cx}" y="${cy+50}" class="msbig" text-anchor="middle">${+toDisp(Math.round(i.cur*10)/10)}</text><text x="${cx}" y="${cy+68}" class="mssub" text-anchor="middle">${U()} · trend</text></svg>`}
 function msCard(){const i=msInfo();if(i.ok){const key=[i.goal,Math.round(i.step*100),i.start].join('|');if(!S.msState||S.msState.key!==key){S.msState={key,n:i.reached};save()}}
   if(!i.ok)return i.why==='goal'?`<div class="card mscard"><h3>Milestones</h3><div class="small mute" style="margin:4px 0 10px">Set a goal weight and the app splits it into small steps, so you can celebrate progress along the way.</div><button class="btn sm" data-act="profSetup">Set a goal weight</button></div>`:'';
-  const opts=U()==='kg'?[1,2,3,5]:[2,5,10];const curStep=+toDisp(i.step);
-  const shown=i.list.map((v,k)=>[v,k]).filter(([,k])=>k>=i.reached-2&&k<i.reached+5);
-  return `<div class="card mscard"><div class="dsumh"><h3>Milestones</h3><span class="small mute">${i.reached} of ${i.list.length}</span></div>
-  <div class="small mute">${esc(fmtW(i.start))} → ${esc(fmtW(i.goal))} · smoothed trend now ${esc(fmtW(Math.round(i.cur*10)/10))}</div>
-  <div class="track" style="margin:10px 0 4px"><i style="width:${i.pct}%"></i></div><div class="small mute" style="margin-bottom:10px">${Math.round(i.pct)}% of the way to your goal</div>
-  ${i.reached>2?`<div class="small mute" style="margin-bottom:4px">✓ ${i.reached-2} earlier milestone${i.reached-2===1?'':'s'} reached</div>`:''}
-  ${shown.map(([v,k])=>{const done=k<i.reached,next=k===i.reached,goal=k===i.list.length-1;
-    return `<div class="msrow${done?' done':''}${next?' next':''}"><span class="msdot">${done?'✓':goal?'🏆':next?'→':''}</span><b>${esc(fmtW(v))}</b><span class="small mute">${goal?'Goal':''}${done?(goal?' reached!':'Reached'):next?(i.eta?' Next · about '+esc(shortDate(i.eta)):' Next'):''}</span></div>`}).join('')}
-  <div class="small mute" style="margin:12px 0 6px">Step size</div><div class="row">${opts.map(o=>`<button class="chip${Math.abs(o-curStep)<0.01?' on':''}" data-act="msStep" data-v="${o}">${o} ${U()}</button>`).join('')}</div>
-  <div class="tiny mute" style="margin-top:8px">Counted on the smoothed trend, so one light morning doesn’t tick a milestone and one heavy morning doesn’t take it away.</div></div>`}
+  const left=Math.abs(i.cur-i.goal),done=i.reached===i.list.length,nxt=i.list[i.reached];
+  return `<div class="card mscard"><div class="dsumh"><h3>Milestones</h3><span class="stat-ok">${i.reached} of ${i.list.length} reached</span></div>
+  ${msGauge(i)}
+  <div class="msstats"><div><b>${Math.round(i.pct)}%</b><span>of the way</span></div><div><b>${done?'Done':esc(fmtW(Math.round(left*10)/10))}</b><span>${done?'goal reached':'to go'}</span></div><div><b>${done?'🏆':esc(fmtW(nxt))}</b><span>${done?'well done':i.eta?'next · about '+esc(shortDate(i.eta)):'next milestone'}</span></div></div>
+  <div class="tiny mute" style="margin-top:10px">Counted on the smoothed trend, so one light morning doesn’t tick a milestone and one heavy morning doesn’t take it away.</div></div>`}
 /* celebrate a newly reached milestone once */
 function msCheck(){const i=msInfo();if(!i.ok)return;const key=[i.goal,Math.round(i.step*100),i.start].join('|');
   if(!S.msState||S.msState.key!==key){S.msState={key,n:i.reached};save();return}
@@ -3868,7 +3890,6 @@ document.addEventListener('click',e=>{
       S.myProducts=S.myProducts||{};S.myProducts[b.dataset.code]={name:nm,brand:'',k,p,serving:null};save();productSheet({code:b.dataset.code,name:nm,brand:'',k,p,mine:true});break}
     case 'useProt':S.settings.protT=Number(b.dataset.v);S.settings.protMax=Number(b.dataset.max)||null;save();renderLog();toast('Daily protein goal set to '+num(S.settings.protT)+(S.settings.protMax?'–'+num(S.settings.protMax):'')+' g');break;
     case 'menus':openMenus();break;
-    case 'msStep':{S.settings.msStep=U()==='kg'?Number(b.dataset.v):Number(b.dataset.v)*KG_PER_LB;save();renderProg();break}
     case 'ssJoin':{const es=w().entries,i=es.findIndex(x=>x.id===b.dataset.e),en=es[i],nx=es[i+1];if(!en||!nx)break;const g=en.ss||uid();const old=nx.ss;es.forEach(x=>{if(old&&x.ss===old)x.ss=g});en.ss=g;nx.ss=g;ssFix(es);save();closeSheet();renderLog();toast('Superset: '+exName(en.ex)+' + '+exName(nx.ex));break}
     case 'ssLeave':{const es=w().entries,i=es.findIndex(x=>x.id===b.dataset.e),en=es[i];if(!en)break;const g=en.ss;en.ss=null;
       const run=es.filter(x=>x.ss===g);/* leaving from the middle splits the group in two */ if(run.length){const ids=es.map(x=>x.ss===g);let cur=uid();es.forEach((x,k)=>{if(x.ss===g){if(k>0&&!ids[k-1])cur=uid();x.ss=cur}})}
