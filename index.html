@@ -3013,7 +3013,7 @@ let sheetClose=null;
 function openSheet(html,onClose){catOpen=null;$('#sheet').innerHTML='<button class="sheetX" data-act="close" aria-label="Close">×</button>'+html;$('#sheetWrap').classList.remove('hidden');sheetClose=onClose||null}
 function closeSheet(){$('#sheetWrap').classList.add('hidden');$('#sheet').innerHTML='';const f=sheetClose;sheetClose=null;f&&f()}
 $('#sheetWrap').addEventListener('click',e=>{if(e.target.id==='sheetWrap')userClose()});
-function userClose(){const back=$('#sheet .exhd')&&exView&&exView.backCat;closeSheet();if(back)openCategory(back)}
+function userClose(){const back=$('#sheet .exhd')&&exView&&exView.backCat;const sw=!!$('#sheet [data-act=sweets]');closeSheet();if(back)openCategory(back);else if(sw)openSweets()}
 let toastT=null,toastUndo=null;
 function toast(msg,undo){
   const t=$('#toast');toastUndo=undo||null;
