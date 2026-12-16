@@ -3009,11 +3009,21 @@ function obFinish(){
 }
 
 /* ---------- sheet / toast ---------- */
-let sheetClose=null;
+let sheetClose=null,foodRet=null,exRet=null,confirmBack=null,panFrom=null,mpPrefsSnap='';
 function openSheet(html,onClose){catOpen=null;$('#sheet').innerHTML='<button class="sheetX" data-act="close" aria-label="Close">×</button>'+html;$('#sheetWrap').classList.remove('hidden');sheetClose=onClose||null}
-function closeSheet(){$('#sheetWrap').classList.add('hidden');$('#sheet').innerHTML='';const f=sheetClose;sheetClose=null;f&&f()}
+function closeSheet(){$('#sheetWrap').classList.add('hidden');$('#sheet').innerHTML='';foodRet=null;exRet=null;confirmBack=null;const f=sheetClose;sheetClose=null;f&&f()}
 $('#sheetWrap').addEventListener('click',e=>{if(e.target.id==='sheetWrap')userClose()});
-function userClose(){const back=$('#sheet .exhd')&&exView&&exView.backCat;const sw=!!$('#sheet [data-act=sweets]');closeSheet();if(back)openCategory(back);else if(sw)openSweets()}
+/* closing a sheet that was opened from another sheet goes back to that sheet */
+function userClose(){const has=q=>!!$('#sheet '+q);const back=$('#sheet .exhd')&&exView&&exView.backCat;let next=null;
+  if(back)next=()=>openCategory(back);
+  else if(has('[data-act=sweets]'))next=openSweets;
+  else if(has('[data-act=mpPrefsDone]')){const ch=JSON.stringify([S.settings.menuNo||{},S.settings.menuNoIds||[]])!==mpPrefsSnap;next=()=>{if(ch){newMenus();mpOpen={}}openMenus()}}
+  else if(has('[data-act=menus]'))next=openMenus;
+  else if((has('#panTxt')||has('[data-act=panEdit]'))&&panFrom==='menus')next=openMenus;
+  else if(has('#fName')&&foodRet){const r=foodRet;next=()=>{mealPick=r.ml;showFoodDraft()}}
+  else if(has('#eName')&&exRet){const r=exRet;next=()=>openExercise(r)}
+  else if(has('[data-act=yes]')&&confirmBack)next=confirmBack;
+  closeSheet();if(next)next()}
 let toastT=null,toastUndo=null;
 function toast(msg,undo){
   const t=$('#toast');toastUndo=undo||null;
@@ -3021,9 +3031,9 @@ function toast(msg,undo){
   t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),undo?6000:3000);
 }
 let pendingYes=null;
-function askConfirm(msg,yesLabel,fn){
+function askConfirm(msg,yesLabel,fn,back){
   openSheet(`<h2>${esc(msg)}</h2><div class="row"><button class="btn grow" data-act="close">Cancel</button><button class="btn grow acc" data-act="yes">${esc(yesLabel)}</button></div>`);
-  pendingYes=fn;
+  pendingYes=fn;confirmBack=back||null;
 }
 const snap=()=>JSON.stringify({w:S.workouts[curDate]||null,f:S.food[curDate]||null,b:S.body[curDate]||null});
 function restore(d,str){const o=JSON.parse(str);for(const [k,v] of [['workouts',o.w],['food',o.f],['body',o.b]]){if(v===null)delete S[k][d];else S[k][d]=v}save();render()}
@@ -3527,7 +3537,7 @@ document.addEventListener('click',e=>{
     case 'goSet':{const to=b.dataset.to;tab='me';render();setTimeout(()=>{const t=document.getElementById(to);t&&t.scrollIntoView({block:'start'})},50);break}
     case 'readSum':{const t=$('#sumText').value;if(!t.trim()){toast('Paste a summary or choose a screenshot first');return}summaryFlow(t);break}
     case 'saveDraft':syncDraft();if(draftKind==='food')commitFood();else if(draftKind==='body')commitBody();else commitDraft();break;
-    case 'editFood':{const f=b.dataset.id?(S.food[curDate]||[]).find(x=>x.id===b.dataset.id):null;foodSheet(f,b.dataset.ml,b.dataset.name);break}
+    case 'editFood':{const fromDraft=!b.dataset.id&&draftKind==='food'&&!!$('#sheet #dlist');const ml=mealPick;if(fromDraft)syncDraft();const f=b.dataset.id?(S.food[curDate]||[]).find(x=>x.id===b.dataset.id):null;foodSheet(f,b.dataset.ml,b.dataset.name);if(fromDraft){foodRet={ml};mealPick=ml}break}
     case 'mealPick':{mealPick=b.dataset.k;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));break}
     case 'saveFood':{
       const before=snap(),d=curDate;S.food[d]=S.food[d]||[];
@@ -3536,6 +3546,8 @@ document.addEventListener('click',e=>{
         editFoodQ=null;save();closeSheet();renderLog();break}
       const name=$('#fName').value.trim(),num_=id=>{const v=$(id).value;return v===''?null:Number(v)};
       const cal=num_('#fCal'),p=num_('#fP'),c=num_('#fC'),fa=num_('#fF');
+      if(foodRet&&!b.dataset.id){if(cal==null){toast('Add the calories so it can go on your list');return}
+        draft.push({name:name||'Food',cal,p,c,f:fa,est:false});draftUnknown=[];const r=foodRet;foodRet=null;mealPick=r.ml;showFoodDraft();break}
       if(!name&&cal==null){toast('Enter a food or its calories');return}
       if(cal==null&&!b.dataset.id){const r=parseMeal(name);
         if(r.items.length>1||r.unknown.length||(r.items[0]&&r.items[0].assumed)){draftText=name;draftFrom='text';draft=r.items;draftUnknown=r.unknown;draftKind='food';const mp=mealPick;showFoodDraft();mealPick=mp;break}
@@ -3550,13 +3562,13 @@ document.addEventListener('click',e=>{
     case 'openDay':curDate=b.dataset.d;if(hasWorkout(curDate))tab='today';else if(hasFood(curDate))tab='food';else{tab='prog';progSeg='body'}render();window.scrollTo(0,0);break;
     case 'delDay':{const d=b.dataset.d;askConfirm('Delete everything logged on '+dateLabel(d)+'?','Delete',()=>{const bw=S.workouts[d],bf=S.food[d],bb=S.body[d];delete S.workouts[d];delete S.food[d];delete S.body[d];save();renderHist();toast('Day deleted',()=>{if(bw)S.workouts[d]=bw;if(bf)S.food[d]=bf;if(bb)S.body[d]=bb;save();renderHist()})});break}
     case 'setv':{S.settings[b.dataset.k]=b.dataset.v;save();applyTheme();renderSet();break}
-    case 'editEx':editExSheet(b.dataset.id);break;
+    case 'editEx':{const r=$('#sheet .exhd')&&exView?Object.assign({},exView):null;editExSheet(b.dataset.id);exRet=r;break}
     case 'saveEx':{
       const name=$('#eName').value.trim();if(!name){toast('Give it a name');return}
       const id=b.dataset.id;const ex=id?exById(id):newExercise(name);
       ex.name=name;ex.group=$('#eGroup').value;ex.type=$('#eType').value;ex.eqDefault=$('#eEq').value;
       ex.aliases=$('#eAl').value.split(',').map(x=>x.trim()).filter(Boolean);
-      save();closeSheet();render();break}
+      const r=exRet;save();closeSheet();render();if(r)openExercise(r);break}
     case 'delEx':{const id=b.dataset.id;const used=Object.values(S.workouts).some(wk=>wk.entries.some(en=>en.ex===id));
       askConfirm(used?'Delete this exercise? Past workouts keep their logs.':'Delete this exercise?','Delete',()=>{if(used){exById(id).archived=true}else S.exercises=S.exercises.filter(x=>x.id!==id);S.templates.forEach(t=>t.items=t.items.filter(i=>i.ex!==id));save();render()});break}
     case 'editM':editMSheet(b.dataset.id);break;
@@ -3575,7 +3587,7 @@ document.addEventListener('click',e=>{
     case 'tplDel':syncTplDraft();tplDraft.items.splice(+b.dataset.i,1);drawTpl(S.templates.some(t=>t.id===tplDraft.id));break;
     case 'tplSave':{syncTplDraft();if(!tplDraft.name.trim()){toast('Give the template a name');return}if(!tplDraft.items.length){toast('Add at least one exercise');return}
       const i=S.templates.findIndex(t=>t.id===tplDraft.id);if(i>=0)S.templates[i]=tplDraft;else S.templates.push(tplDraft);save();closeSheet();render();break}
-    case 'tplRemove':{const id=tplDraft.id;closeSheet();askConfirm('Delete this template?','Delete',()=>{S.templates=S.templates.filter(t=>t.id!==id);save();render()});break}
+    case 'tplRemove':{syncTplDraft();const id=tplDraft.id;closeSheet();askConfirm('Delete this template?','Delete',()=>{S.templates=S.templates.filter(t=>t.id!==id);save();render()},()=>drawTpl(true));break}
     case 'export':exportData();break;
     case 'scan':openScan();break;
     case 'bcLook':{const v=$('#bcCode').value;stopScan();bcLookup(v);break}
@@ -3587,7 +3599,7 @@ document.addEventListener('click',e=>{
       S.myProducts=S.myProducts||{};S.myProducts[b.dataset.code]={name:nm,brand:'',k,p,serving:null};save();productSheet({code:b.dataset.code,name:nm,brand:'',k,p,mine:true});break}
     case 'useProt':S.settings.protT=Number(b.dataset.v);S.settings.protMax=Number(b.dataset.max)||null;save();renderLog();toast('Daily protein goal set to '+num(S.settings.protT)+(S.settings.protMax?'–'+num(S.settings.protMax):'')+' g');break;
     case 'menus':openMenus();break;
-    case 'pantry':openPantry();break;
+    case 'pantry':panFrom=b.closest('#sheet')?'menus':null;openPantry();break;
     case 'sweets':openSweets();$('#sheet').scrollTop=0;break;
     case 'swGrp':swGrp=b.dataset.k;openSweets();break;
     case 'swOpen':openSweet(b.dataset.id);$('#sheet').scrollTop=0;break;
@@ -3608,7 +3620,7 @@ document.addEventListener('click',e=>{
     case 'mpSwap':{const t=menuTargets();const mi=+b.dataset.mi;const fresh=makeDay(new Set());const name=S.menus.days[mpDay][mi][0];const nm=fresh.find(x=>x[0]===name);if(nm){S.menus.days[mpDay][mi][1]=nm[1];fitMeal(S.menus.days[mpDay],mi,t.K,t.P);save()}const sc=$('#sheet').scrollTop;openMenus();$('#sheet').scrollTop=sc;toast(name+' swapped');break}
     case 'mpRecipe':{const [name,its]=S.menus.days[mpDay][+b.dataset.mi];openSheet(`<h2>${esc(name)}</h2><div class="small mute" style="margin-bottom:10px">Simple preparation. Weigh foods cooked unless marked raw.</div><ol class="steps">${its.map(it=>{const f=FOOD[it.id];return `<li><b>${esc(f.en)}</b> (${itemMacro(it).g} g): ${esc(PREP[it.id]||'Serve as is.')}</li>`}).join('')}</ol><button class="btn" data-act="menus" style="width:100%;margin-top:8px">Back to meal plan</button>`);break}
     case 'mpLogMeal':{const [name,its]=S.menus.days[mpDay][+b.dataset.mi];const d=curDate,before=snap();S.food[d]=S.food[d]||[];its.forEach(it=>S.food[d].push(planFoodEntry(it,name)));save();toast(name+' logged to Food',()=>restore(d,before));break}
-    case 'mpPrefs':mpPrefsSheet();break;
+    case 'mpPrefs':mpPrefsSnap=JSON.stringify([S.settings.menuNo||{},S.settings.menuNoIds||[]]);mpPrefsSheet();break;
     case 'mpVeg':{const no=Object.assign({},S.settings.menuNo||{});const on=!(no.meat&&no.fish);no.meat=on;no.fish=on;S.settings.menuNo=no;save();mpPrefsSheet();break}
     case 'mpPrefsDone':newMenus();mpOpen={};openMenus();break;
     case 'mpShop':shopList();break;
