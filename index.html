@@ -590,7 +590,8 @@ span.swhero{display:grid;place-items:center;font-size:80px}
 .effort button{min-height:52px;border-radius:14px;border:1.5px solid var(--line);font-weight:750;background:var(--card)}
 .effort button.on{background:var(--forest);color:#f1f5ec;border-color:var(--forest)}
 .hero{flex-wrap:wrap}.hero>.sess{flex-basis:100%}
-.sess.done{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center}
+.sess.done{grid-template-columns:auto auto auto 1fr;column-gap:14px;align-items:center}.hero>.sess{grid-column:1/-1}.sess.done b{white-space:nowrap;font-size:16px}.sess.done span{white-space:nowrap}.sess.done .btn{justify-self:end}
+.effort button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px}.effort button small{font-size:11px;font-weight:500;opacity:.75;line-height:1.25;text-align:center}
 .about{margin:4px 4px 18px}.about summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--mute);list-style:none}.about summary::-webkit-details-marker{display:none}.about summary::after{content:' ▾'}
 #onb.dark{background:#0b130e;padding:0}
 .welcome{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#f1f5ec;background:#0b130e}
@@ -3182,14 +3183,20 @@ function shopList(){const tot={};S.menus.days.forEach(d=>d.forEach(([,its])=>its
   <div class="row" style="margin-top:12px"><button class="btn grow" data-act="menus">Back to meal plan</button><button class="btn grow" data-act="mpShopCopy">Copy as text</button></div>`)}
 
 /* ---------- workout session: start / finish, effort, calories ---------- */
-/* MET values: 2024 Adult Compendium of Physical Activities, codes 02054 (3.5), 02052 (5.0), 02050 (6.0, highest listed for weight training) */
-const EFFORT=[['easy','Easy',3.5,'02054'],['moderate','Moderate',5.0,'02052'],['hard','Hard',6.0,'02050'],['vhard','Very hard',6.0,'02050']];
+/* MET values: 2024 Adult Compendium of Physical Activities. A normal gym session (several exercises, 8-15 reps) is 02054, 3.5 METs.
+   Effort only moves within weight-training entries: 02056 bodyweight general 3.0, 02052 heavy squats/deadlifts 5.0, 02055 circuits/supersets 5.8.
+   Calories shown are ACTIVE: (METs - 1) x kg x hours, so resting energy (already in the daily target) is not counted twice. */
+const EFFORT=[['easy','Easy',3.0,'02056','Light session: light weights or bodyweight, long rests'],['moderate','Moderate',3.5,'02054','Normal lifting: several exercises, 8–15 reps'],['hard','Hard',5.0,'02052','Heavy compound lifts: squats, deadlifts'],['vhard','Very hard',5.8,'02055','Circuits or supersets with little rest']];
+/* one-time fix of calories saved with the old, too-high values (they were total, not active) */
+if(S&&!S.kcalV){for(const [d,w] of Object.entries(S.workouts||{})){if(!w||!w.kcal||!w.dur||!w.met||!w.diff)continue;const e=EFFORT.find(x=>x[0]===w.diff);if(!e)continue;
+  const kg=w.kcal/(w.met*w.dur/60),nk=Math.round((e[2]-1)*kg*w.dur/60);const pushed=S.hk&&S.hk.wk&&S.hk.wk[d]===w.kcal;w.met=e[2];w.kcal=nk;if(pushed)S.hk.wk[d]=nk}
+  S.kcalV=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const effortOf=k=>EFFORT.find(e=>e[0]===k);
 const fmtDur=min=>min>=60?`${Math.floor(min/60)} h ${Math.round(min%60)} min`:`${Math.round(min)} min`;
-function sessKcal(min,diff){const w=latestWeight();const e=effortOf(diff);if(!w||!e||!min)return null;return Math.round(e[2]*w.kg*min/60)}
+function sessKcal(min,diff){const w=latestWeight();const e=effortOf(diff);if(!w||!e||!min)return null;return Math.round((e[2]-1)*w.kg*min/60)}
 function sessionHero(w){
   const today=curDate===todayS();
-  if(w&&w.end&&w.dur){const e=effortOf(w.diff);return `<div class="sess done"><div><b>${fmtDur(w.dur)}</b><span>Duration</span></div><div><b>${e?e[1]:'—'}</b><span>Effort</span></div><div><b>${w.kcal?'≈ '+num(w.kcal):'—'}</b><span>kcal burned</span></div><button class="btn sm ghost" data-act="sessFinish">Edit</button></div>`}
+  if(w&&w.end&&w.dur){const e=effortOf(w.diff);return `<div class="sess done"><div><b>${fmtDur(w.dur)}</b><span>Duration</span></div><div><b>${e?e[1]:'—'}</b><span>Effort</span></div><div><b>${w.kcal?'≈ '+num(w.kcal):'—'}</b><span>active kcal</span></div><button class="btn sm ghost" data-act="sessFinish">Edit</button></div>`}
   if(w&&w.start&&!w.end)return `<div class="sess live"><div><b id="sessClock">${clockText(w.start)}</b><span>In progress</span></div><span class="small" style="opacity:.75">Finish is below your exercises</span></div>`;
   if(today)return `<div class="sess"><button class="btn lime" data-act="sessStart">▶ Start workout</button></div>`;
   return '';
@@ -3208,7 +3215,7 @@ function finishSheet(){const w=workout(curDate,true);sessPick=w.diff||null;
   ${!w.end?`<div class="small mute" style="margin:-4px 0 12px">This ends the session, stops the rest timer and tidies Today into a summary. You can still edit it later.</div>`:''}
   <label class="small mute">Duration</label><div class="fld" style="margin:6px 0 14px"><input id="sessMin" type="text" data-n="1" inputmode="numeric" value="${mins}" placeholder="e.g. 50"><span>min</span></div>
   <div class="small mute" style="margin-bottom:8px">How hard was this session?</div>
-  <div class="effort">${EFFORT.map(([k,l])=>`<button class="${sessPick===k?'on':''}" data-act="sessDiff" data-k="${k}">${l}</button>`).join('')}</div>
+  <div class="effort">${EFFORT.map(([k,l,,,d])=>`<button class="${sessPick===k?'on':''}" data-act="sessDiff" data-k="${k}">${l}<small>${esc(d)}</small></button>`).join('')}</div>
   <div class="tiny mute" id="sessEst" style="margin:12px 0">${sessEstText(mins,sessPick)}</div>
   <label class="small mute" for="sessNote">Note for your future self <span style="font-weight:500">(optional)</span></label>
   <textarea id="sessNote" rows="3" class="pantxt" maxlength="500" placeholder="e.g. On my period, today felt harder. Go a bit lighter on squats next time." style="margin:6px 0 4px">${esc(w.note||'')}</textarea>
@@ -3222,7 +3229,7 @@ const areaWord=a=>({upper:'upper body',lower:'lower body',core:'core'})[a]||'';
 function lastNote(d,area){const ds=Object.keys(S.workouts).filter(x=>x<d).sort().reverse();
   for(const x of ds){const w=S.workouts[x];if(!w||!w.note||!w.note.trim())continue;if(area&&woArea(w)!==area)continue;return {d:x,w}}return null}
 function sessEstText(min,diff){const w=latestWeight();if(!w)return 'Add your weight in Body to estimate calories burned.';const e=effortOf(diff);if(!e||!min)return 'Pick an effort to see the estimated calories burned.';
-  return `≈ <b>${num(sessKcal(min,diff))} kcal</b> burned in total (resting energy included). Estimate: ${e[2]} METs (2024 Compendium of Physical Activities, code ${e[3]}) × ${fmtW(w.kg)} × ${fmtDur(Number(min))}. Real values vary with rest times and exercise choice.`}
+  return `≈ <b>${num(sessKcal(min,diff))} active kcal</b>: what this workout burned on top of your resting burn, which your daily target already counts. Estimate: (${e[2]} METs − 1) × ${fmtW(w.kg)} × ${fmtDur(Number(min))}. ${e[2]} METs is the 2024 Compendium of Physical Activities value for code ${e[3]}. Real values vary with rest times and exercise choice.`}
 
 /* ---------- Apple Health (only inside the App Store version; the web app has no access to Health) ---------- */
 function HK(){return window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Health||null}
