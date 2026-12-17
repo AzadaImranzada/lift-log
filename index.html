@@ -536,8 +536,8 @@ nav button.on svg{color:var(--accink)}
 .wtx{display:flex;flex-direction:column}.wtx b{font-size:15.5px}.wtx span{font-size:13px;color:var(--mute)}
 .wcard .track{margin:10px 0 0;height:8px}.wcard .track i{background:#3b82f6}
 .wbars7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:110px;align-items:end}
-.wbars7>div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.wbars7 i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#a9c6f5}
-.wbars7>div.ok i{background:#3b82f6}.wbars7>div.now small{font-weight:800;color:var(--ink)}.wbars7 small{font-size:11px;color:var(--mute)}
+.wbars7>div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.wbars7 i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:color-mix(in srgb,var(--accink) 35%,var(--field))}
+.wbars7>div.ok i{background:var(--accink)}.wbars7>div.now small{font-weight:800;color:var(--ink)}.wbars7 small{font-size:11px;color:var(--mute)}
 :root[data-theme=dark] .wico{background:#1d2d4a}
 .mmrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:18px;padding:8px 10px 8px 8px;margin-bottom:8px;background:var(--card)}
 .mmmain{flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left}
@@ -1840,7 +1840,7 @@ function renderFoodDash(){
       ${okP!=null?`<div class="stat"><b>${okP} of ${tot.length}</b><span>Days at or above minimum</span></div>`:''}</div>
       ${chartBox('chP',{series:daySeries(tot.map(t=>({d:t.d,v:t.p}))),target:protT||null,label:'Protein per day'},dayLeg('Each day (g)',protT?'Minimum':''))}</div>
     ${macroCard(avg('p'),avg('c'),avg('f'))}`}
-  if(wdays.length){const wg=S2.waterGoal||2000,wp=wdays.map(d=>({d,v:wGet(d)}));const wavg=wp.reduce((a,p)=>a+p.v,0)/wp.length;
+  if(wdays.length){const wg=wGoal(),wp=wdays.map(d=>({d,v:wGet(d)}));const wavg=wp.reduce((a,p)=>a+p.v,0)/wp.length;
     h+=`<div class="card"><h3>Water</h3><div class="stats"><div class="stat"><b>${num(wavg)} ml</b><span>Daily average, ${wp.length} logged ${wp.length===1?'day':'days'}</span></div>
       <div class="stat"><b>${wp.filter(p=>p.v>=wg).length} of ${wp.length}</b><span>Days at or over ${num(wg)} ml</span></div></div>
       ${chartBox('chH',{series:daySeries(wp),target:wg,label:'Water per day'},dayLeg('Each day (ml)','Goal'))}</div>`}
@@ -1874,7 +1874,7 @@ function renderOver(){
   /* tiles */
   const nW=wdays.filter(d=>hasWorkout(d)).length,g=st.weekGoal;
   const fd=wdays.filter(hasFood),ft=fd.map(foodTot),av=k=>ft.reduce((s,t)=>s+t[k],0)/(ft.length||1);
-  const wd=wdays.filter(d=>wGet(d)>0),wav=wd.reduce((s,d)=>s+wGet(d),0)/(wd.length||1),wg=st.waterGoal||2000;
+  const wd=wdays.filter(d=>wGet(d)>0),wav=wd.reduce((s,d)=>s+wGet(d),0)/(wd.length||1),wg=wGoal();
   const kfmt=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1).replace(/\.0$/,'')+'k':String(Math.round(v));
   const tile=(p,title,rg,line1,line2)=>`<button class="otile" data-act="pseg" data-p="${p}">${rg}<div><b>${title}</b><small>${line1}</small>${line2?`<small>${line2}</small>`:''}</div></button>`;
   const calLine=!fd.length?'none logged yet':st.calT?`${num(av('cal'))} avg · target ${num(st.calT)}`:`${num(av('cal'))} kcal avg a day`;
@@ -2781,7 +2781,11 @@ function recentFoods(n){const out=[],seen=new Set();
   return out}
 
 /* ---------- water: S.water = {date: ml}; goal and glass size in settings ---------- */
-const wGoal=()=>Number(S.settings.waterGoal)||2000,wCup=()=>Number(S.settings.waterCup)||250;
+/* default water goal: 30 ml per kg of body weight, from drinks. Close to EFSA's adequate intake (2.0 L women, 2.5 L men, total water) once ~20% from food is taken off.
+   Until the user sets their own number (waterAuto false). Old saved 2000 was the fixed default, so it counts as automatic. */
+const wRec=()=>{const w=latestWeight();return w?Math.round(w.kg*30/10)*10:null};
+const wAuto=()=>S.settings.waterAuto!==false&&!(S.settings.waterGoal&&Number(S.settings.waterGoal)!==2000&&S.settings.waterAuto==null);
+const wGoal=()=>{if(wAuto()){const r=wRec();if(r)return r}return Number(S.settings.waterGoal)||2000},wCup=()=>Number(S.settings.waterCup)||250;
 const wGet=d=>Number((S.water||{})[d])||0;
 function wSet(d,ml){S.water=S.water||{};ml=Math.max(0,Math.round(ml));if(ml)S.water[d]=ml;else delete S.water[d]}
 function wAddMl(ml){const d=curDate,prev=wGet(d);wSet(d,prev+ml);save();return ()=>{wSet(d,prev);save();render();if($('#wSheet'))openWater()}}
@@ -2798,6 +2802,7 @@ function openWater(){const ml=wGet(curDate),g=wGoal();
   <div class="swhd"><h3>Last 7 days</h3></div>
   <div class="wbars7">${days.map(([d,v])=>`<div class="${v>=g?'ok':''}${d===curDate?' now':''}"><i style="height:${mx?Math.max(2,v/mx*100):2}%"></i><small>${esc(parseD(d).toLocaleDateString(undefined,{weekday:'narrow'}))}</small></div>`).join('')}</div>
   <div class="small mute" style="margin:6px 0 14px">${days.filter(x=>x[1]>=g).length} of 7 days at your goal</div>
+  ${(()=>{const r=wRec(),w=latestWeight();return `<div class="tip" style="margin-bottom:10px">${r?`<b>Recommended for you: ${num(r)} ml</b> from drinks a day (30 ml × ${esc(fmtW(w.kg))}). It updates when your weight changes.${wAuto()?' You’re using it now.':` <button class="link" data-act="wUseRec">Use it</button>.`}`:'Log your weight in Body to get a goal based on your weight (30 ml per kg).'} Raise it on hot days or when you train a lot.</div>`})()}
   <div class="g2"><div><label class="small mute">Daily goal (ml)</label><input id="wGoalIn" data-n="1" type="text" inputmode="decimal" value="${g}"></div><div><label class="small mute">Glass size (ml)</label><input id="wCupIn" data-n="1" type="text" inputmode="decimal" value="${wCup()}"></div></div>
   <button class="btn acc" data-act="wSave" style="width:100%;margin-top:12px">Save goal and glass size</button>
   <div class="tiny mute" style="margin-top:10px">Counts drinks only. Needs vary with body size, heat and exercise. Not medical advice.</div></div>`)}
@@ -4200,7 +4205,8 @@ document.addEventListener('click',e=>{
     case 'wAddN':{const v=Number(b.dataset.ml);const undo=wAddMl(v);openWater();renderLog();toast(`+${num(v)} ml water`,undo);break}
     case 'wAddIn':{const v=Number($('#wAmt').value);if(!(v>0)||v>5000){toast('Enter an amount in ml');break}const undo=wAddMl(v);openWater();renderLog();toast(`+${num(v)} ml water`,undo);break}
     case 'wReset':{const d=curDate,prev=wGet(d);wSet(d,0);save();openWater();renderLog();toast('Water cleared for this day',()=>{wSet(d,prev);save();render();if($('#wSheet'))openWater()});break}
-    case 'wSave':{const g=Number($('#wGoalIn').value),c=Number($('#wCupIn').value);if(!(g>=250&&g<=10000)){toast('Goal should be between 250 and 10,000 ml');break}if(!(c>=50&&c<=2000)){toast('Glass size should be between 50 and 2,000 ml');break}S.settings.waterGoal=Math.round(g);S.settings.waterCup=Math.round(c);save();openWater();renderLog();toast('Saved');break}
+    case 'wSave':{const g=Number($('#wGoalIn').value),c=Number($('#wCupIn').value);if(!(g>=250&&g<=10000)){toast('Goal should be between 250 and 10,000 ml');break}if(!(c>=50&&c<=2000)){toast('Glass size should be between 50 and 2,000 ml');break}const r=wRec(),gg=Math.round(g);if(r&&gg===r&&wAuto()){}else{S.settings.waterGoal=gg;S.settings.waterAuto=!!(r&&gg===r)}S.settings.waterCup=Math.round(c);save();openWater();renderLog();toast('Saved');break}
+    case 'wUseRec':{S.settings.waterAuto=true;save();openWater();renderLog();toast('Goal set to '+num(wGoal())+' ml');break}
     case 'cpOpen':{cpSrc={d:curDate,ml:b.dataset.ml};cpTo={d:curDate===todayS()?addDays(curDate,1):todayS(),ml:b.dataset.ml};openCopyMeal();break}
     case 'cpDay':cpTo.d=b.dataset.d;openCopyMeal();break;
     case 'cpMl':cpTo.ml=b.dataset.k;openCopyMeal();break;
