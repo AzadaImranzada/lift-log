@@ -4005,7 +4005,7 @@ function draftRow(f,i){
 }
 function showFoodDraft(){
   const anyDb=draft.some(f=>f.fid),anyAssumed=draft.some(f=>f.assumed);
-  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">${draftFrom==='recipe'?'1 serving of <b>'+esc(draftText)+'</b>. Remove what you didn’t use (×), change amounts, or replace a food with what you used.':draftFrom==='plan'?'From your meal plan: <b>'+esc(draftText)+'</b>. Remove what you didn’t eat (×), change amounts, or replace a food with what you used.':draftFrom==='summary'?'From your summary. Check each row, then save.':'Heard: “'+esc(draftText.length>140?draftText.slice(0,140)+'…':draftText)+'”'}</div>
+  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">${draftFrom==='recipe'?'1 serving of <b>'+esc(draftText)+'</b>. Remove what you didn’t use (×), change amounts, or replace a food with what you used.':draftFrom==='plan'?'From your meal plan: <b>'+esc(draftText)+'</b>. Remove what you didn’t eat (×), change amounts, or replace a food with what you used.':draftFrom==='summary'?'From your summary. Check each row, then save.':'Heard: “'+esc(draftText.length>140?draftText.slice(0,140)+'…':draftText)+'” <button class="link" data-act="editHeard">Fix the text</button>'}</div>
   ${mealChips(mealPick)}
   ${anyDb?`<div class="tip" style="margin-bottom:10px"><b>≈ Standard values</b> from USDA data, not your exact food.${anyAssumed?' Amounts marked “assumed” weren’t in your text: change them to what you ate.':''} For exact numbers, scan the barcode.${draft.some(f=>f.fid&&Object.keys(FDI[f.fid].u).some(u=>HANDU.has(u)))?' No scale? Pick palm, fist or thumb as the unit.':''}</div>`:''}
   ${draftUnknown.length?`<div class="tip warn" style="margin-bottom:10px"><b>Not found:</b> ${draftUnknown.map(esc).join(', ')}. <button class="link" data-act="editFood" data-name="${esc(draftUnknown.join(' '))}">Add it with your own numbers</button></div>`:''}
@@ -4038,7 +4038,7 @@ function bodyFlow(text){
 }
 function showBodyDraft(){
   const ms=S.measures.filter(m=>!m.archived);
-  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">${draftFrom==='summary'?'From your summary. Check each row, then save.':'Heard: “'+esc(draftText.length>140?draftText.slice(0,140)+'…':draftText)+'”'}</div>
+  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">${draftFrom==='summary'?'From your summary. Check each row, then save.':'Heard: “'+esc(draftText.length>140?draftText.slice(0,140)+'…':draftText)+'” <button class="link" data-act="editHeard">Fix the text</button>'}</div>
   ${draft.map((b,i)=>{const m=mById(b.mid);return `<div class="pv"><div class="g" style="grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:0"><select data-di="${i}" data-df="mid">${ms.map(x=>`<option value="${x.id}" ${x.id===b.mid?'selected':''}>${esc(x.name)}</option>`).join('')}</select><div class="fld"><input type="text" data-n="1" min="0" step="any" inputmode="decimal" data-di="${i}" data-df="v" value="${mToDisp(m,b.v)}"><span>${esc(mUnit(m))}</span></div></div></div>`}).join('')}
   <div class="row"><button class="btn grow" data-act="close">Cancel</button><button class="btn grow acc" data-act="saveDraft">Save</button></div>`);
 }
@@ -4069,7 +4069,7 @@ function workoutFlow(text){
 function showDraft(){
   const exs=S.exercises.filter(e=>!e.archived).sort((a,b)=>a.name.localeCompare(b.name));
   const total=draft.reduce((a,d)=>a+d.sets,0);
-  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">${draftFrom==='summary'?'From your summary. Check each row, then save.':'Heard: “'+esc(draftText.length>140?draftText.slice(0,140)+'…':draftText)+'”'}</div>
+  openSheet(`<h2>Check and save</h2><div class="mute small heard" style="margin-bottom:10px">${draftFrom==='summary'?'From your summary. Check each row, then save.':'Heard: “'+esc(draftText.length>140?draftText.slice(0,140)+'…':draftText)+'” <button class="link" data-act="editHeard">Fix the text</button>'}</div>
   ${draft.map((d,i)=>{const ex=d.exId?exById(d.exId):null;const isTime=ex&&ex.type==='time';
   return `<div class="pv"><select data-di="${i}" data-df="ex">${d.exId?'':`<option value="__new" selected>New: ${esc(d.newName||'Exercise')}</option><option value="" disabled>──────</option>`}${exs.map(e=>`<option value="${e.id}" ${e.id===d.exId?'selected':''}>${esc(e.name)}</option>`).join('')}</select>
   <div class="g"><div><label>Sets</label><input type="text" data-n="1" min="1" inputmode="numeric" data-di="${i}" data-df="sets" value="${d.sets}"></div>
@@ -4225,31 +4225,47 @@ $('#scanBtn').addEventListener('click',()=>openSummary());
 
 /* speech */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,heard='';
+let rec=null,listening=false,heard='',recSil=null,recMax=null,recKill=null,recDrop=false;
 function voiceHelp(msg){const h=$('#voiceHelp');h.textContent=msg;h.classList.toggle('hidden',!msg)}
+/* join results; iPhone sometimes repeats earlier words in later results, so a result that starts with what we have replaces it */
+function joinResults(res){let acc='';for(let i=0;i<res.length;i++){const t=res[i][0].transcript.trim();if(!t)continue;const a=acc.trim().toLowerCase();
+  if(a&&t.toLowerCase().startsWith(a))acc=t;else if(a&&a.endsWith(t.toLowerCase()))continue;else acc=acc?acc+' '+t:t}return acc.trim()}
+function recClear(){clearTimeout(recSil);clearTimeout(recMax);clearTimeout(recKill);recSil=recMax=recKill=null}
+function recFinish(){if(!listening&&!rec)return;recClear();listening=false;const r=rec;rec=null;$('#mic').classList.remove('live');$('#mic').setAttribute('aria-label','Speak');
+  try{r&&r.abort()}catch(e){}const box=$('#say');
+  if(recDrop){recDrop=false;if(heard){box.value=heard;voiceHelp('Stopped because you left the app. Check the text and tap → to send.')}else voiceHelp('');return}
+  if(heard){box.value='';voiceHelp('');handleUtterance(heard)}}
+/* stop listening: when you pause for 1.8 s, after 25 s, when you tap the mic again, or when you leave the app */
+function recStop(drop){if(!rec)return;recDrop=!!drop;clearTimeout(recSil);clearTimeout(recMax);try{rec.stop()}catch(e){}clearTimeout(recKill);recKill=setTimeout(recFinish,1500)}
 $('#mic').addEventListener('click',()=>{
-  unlockAudio();
   if(!SR){voiceHelp('Voice button isn’t available here. Tap the text box and use the 🎤 key on your phone’s keyboard instead.');$('#say').focus();return}
-  if(listening){try{rec.stop()}catch(e){}return}
-  rec=new SR();rec.lang=S.settings.lang;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  heard='';const box=$('#say');
-  rec.onresult=e=>{let fin='',tmp='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t}heard=(fin+tmp).trim();box.value=heard};
+  if(listening){recStop();return}
+  rec=new SR();rec.lang=S.settings.lang;rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  heard='';recDrop=false;const box=$('#say');
+  rec.onresult=e=>{heard=joinResults(e.results);box.value=heard;voiceHelp('Listening… stops when you pause. Tap the mic to stop now.');clearTimeout(recSil);recSil=setTimeout(()=>recStop(),1800)};
   rec.onerror=e=>{
+    if(e.error==='aborted')return;
     if(e.error==='not-allowed'||e.error==='service-not-allowed')voiceHelp('Microphone or speech is blocked. Allow the microphone for this site in your browser settings (on iPhone also turn on Settings › General › Keyboard › Enable Dictation). You can also use the 🎤 key on the keyboard.');
     else if(e.error==='no-speech')voiceHelp('I didn’t hear anything. Try again.');
     else voiceHelp('Voice stopped ('+e.error+'). You can use the 🎤 key on the keyboard instead.');
   };
-  rec.onend=()=>{listening=false;$('#mic').classList.remove('live');if(heard){box.value='';voiceHelp('');handleUtterance(heard)}};
-  try{rec.start();listening=true;$('#mic').classList.add('live');voiceHelp('Listening…')}catch(e){voiceHelp('Couldn’t start the microphone. Use the 🎤 key on the keyboard instead.')}
+  rec.onend=()=>{if(rec)recFinish()};
+  try{rec.start();listening=true;$('#mic').classList.add('live');$('#mic').setAttribute('aria-label','Stop listening');voiceHelp('Listening… speak now. It stops when you pause.');
+    recSil=setTimeout(()=>{if(!heard){recStop();voiceHelp('I didn’t hear anything. Try again.')}},7000);recMax=setTimeout(()=>recStop(),25000)}
+  catch(e){rec=null;voiceHelp('Couldn’t start the microphone. Use the 🎤 key on the keyboard instead.')}
 });
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening)recStop(true)});
+window.addEventListener('pagehide',()=>{if(listening)recStop(true)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target)return;const m={drAdd:'drAdd',swIg:'swAmt'}[e.target.id];if(m){e.preventDefault();const b=document.querySelector(`[data-act=${m}]`);b&&b.click()}});
-$('#sayForm').addEventListener('submit',e=>{e.preventDefault();unlockAudio();const v=$('#say').value;$('#say').value='';voiceHelp('');$('#say').blur();handleUtterance(v)});
+$('#sayForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#say').value;$('#say').value='';voiceHelp('');$('#say').blur();handleUtterance(v)});
 
 /* ---------- rest timer ---------- */
 let tEnd=0,tInt=null,actx=null;
-function unlockAudio(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
-function beep(){try{if(!actx)return;[0,0.25,0.5].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.25,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+t+0.2);o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+0.2)})}catch(e){}}
-function startTimer(sec,lab){tEnd=Date.now()+sec*1000;const tl=$('#timerLab');if(tl)tl.textContent=lab||'Rest';$('#timer').classList.remove('hidden');clearInterval(tInt);tInt=setInterval(tick,250);tick()}
+/* sound is only used for the rest-timer beep. It's prepared when you start a rest (a tap) and switched off straight away, so it never pauses your music. */
+function audioMix(){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}}
+function unlockAudio(){try{audioMix();if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A()}if(actx&&actx.state==='running')actx.suspend()}catch(e){}}
+function beep(){try{if(!actx)return;audioMix();actx.resume();[0,0.25,0.5].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.25,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+t+0.2);o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+0.2)});setTimeout(()=>{try{actx.suspend()}catch(e){}},1200)}catch(e){}}
+function startTimer(sec,lab){unlockAudio();tEnd=Date.now()+sec*1000;const tl=$('#timerLab');if(tl)tl.textContent=lab||'Rest';$('#timer').classList.remove('hidden');clearInterval(tInt);tInt=setInterval(tick,250);tick()}
 function tick(){const left=Math.round((tEnd-Date.now())/1000);if(left<=0){stopTimer();beep();toast('Rest over. Next set!');try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}return}$('#timerTxt').textContent=Math.floor(left/60)+':'+pad(left%60)}
 /* rest after a ticked set: between sets, or longer before the next exercise; supersets rest after the last exercise of a round */
 function restAfter(en){const es=workout(curDate,true).entries,i=es.indexOf(en),undone=e=>e.sets.some(x=>!x.done);
@@ -4461,6 +4477,7 @@ document.addEventListener('click',e=>{
       const it={name:name||'Food',cal,p,c,f:fa,est:false};if(mealPick)it.ml=mealPick;
       if(b.dataset.id){const f=S.food[d].find(x=>x.id===b.dataset.id);for(const k of ['fid','q','u','grams'])delete f[k];Object.assign(f,it)}else S.food[d].push(Object.assign({id:uid()},it));
       save();closeSheet();renderLog();if(!b.dataset.id)toast(it.cal==null?'Added to '+mealLbl(it.ml)+' without calories':'Added to '+mealLbl(it.ml),()=>restore(d,before));break}
+    case 'editHeard':{const t=draftText;closeSheet();const box=$('#say');box.value=t;voiceHelp('Fix the words, then tap → to send.');setTimeout(()=>{box.focus();try{box.setSelectionRange(t.length,t.length)}catch(e){}},80);break}
     case 'delDraft':{syncDraft();draft.splice(+b.dataset.i,1);drRepI=null;showFoodDraft();break}
     case 'drRaw':{syncDraft();const d=draft[+b.dataset.i];if(!d||!d.fid)break;const to=b.dataset.v==='raw'?(RAWC[d.fid]||d.fid):(RAWC_R[d.fid]||d.fid);if(to===d.fid)break;const F=FDI[to];
       let q=d.q,u=d.u;if(!['g','ml','kg','l'].includes(u)&&!F.u[u]){q=d.grams;u='g'}Object.assign(d,makeItem(F,q,u,false));showFoodDraft();break}
