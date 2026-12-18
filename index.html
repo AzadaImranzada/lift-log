@@ -304,6 +304,8 @@ nav svg{width:25px;height:25px}
 #timerTxt{font-variant-numeric:tabular-nums;font-size:18px;min-width:52px}.tlw{display:flex;flex-direction:column;line-height:1.1}#timerLab{font-size:11px;font-weight:700;opacity:.75;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sck{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);color:color-mix(in srgb,var(--mute) 45%,transparent);font-weight:900;font-size:15px;display:grid;place-items:center;background:var(--card)}.sck.on{background:var(--forest);border-color:var(--forest);color:var(--lime)}
 .setrow.sdone .fld{opacity:.62}
+.fsadded{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--lime) 35%,var(--card));font-size:13px;font-weight:700}
+.fsamt{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
 .rcard{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px;margin-bottom:8px;border:1px solid var(--line);border-radius:18px;background:var(--card);font:inherit;color:inherit}
 .rce{font-size:30px;line-height:1;width:48px;height:48px;border-radius:14px;background:var(--field);display:grid;place-items:center;flex:0 0 48px}.rct{display:flex;flex-direction:column;gap:2px;min-width:0}.rct b{font-size:15px}.rct small{color:var(--mute);font-size:12px}.rct span{font-size:13px}.rct em{font-style:normal;font-size:12px;color:var(--accink);font-weight:700}.rct em.miss{color:#c2410c}
 .rchome{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:0 0 10px}.rchome input{width:18px;height:18px}
@@ -1321,8 +1323,7 @@ function renderFood(){
   const targets=`<div class="card fsum"><div class="fsumg">${gaugeSVG(Math.round(t.cal),st.calT,'Calories eaten against your target')}<div class="small mute" style="text-align:center;margin-top:2px">${left}</div></div>
     <div class="fsumr"><div class="fprot"><span class="small mute">Protein</span><b>${num(t.p)} g</b><small>${st.protT?`of ${num(st.protT)}${st.protMax?'–'+num(st.protMax):''} g · ${t.p>=st.protT?(st.protMax&&t.p>st.protMax?'above your range':'in your range'):num(st.protT-t.p)+' g to go'}`:'no target set'}</small>${st.protT?`<div class="track"><i style="width:${Math.min(100,t.p/(st.protMax||st.protT)*100)}%"></i></div>`:''}</div><div class="mini2"><div><b>${num(t.c)} g</b><span>Carbs</span></div><div><b>${num(t.f)} g</b><span>Fat</span></div></div></div>
     ${!st.calT&&!st.protT?'<button class="btn sm" data-act="goSet" data-to="foodSec" style="margin-top:6px;grid-column:1/-1">Set daily targets</button>':''}</div>`;
-  const list=items.length?mealCards(items)
-    :`<div class="card empty"><div class="big">Nothing eaten logged</div><div class="mute">Say or type what you ate. Add the numbers if you know them; otherwise the app estimates.</div><div class="hint">“2 eggs and a slice of bread”</div><div class="hint">“150 g chicken breast”</div><div class="hint">“chicken salad 450 calories 35 protein”</div>${(()=>{const pv=S.food[addDays(curDate,-1)]||[];const ks=MEALS.filter(([k])=>pv.some(f=>f.ml===k));return ks.length?`<div class="small mute" style="margin-top:12px">Same as the day before?</div><div class="row" style="justify-content:center;margin-top:6px">${ks.map(([k,l,e])=>`<button class="chip" data-act="cpPrev" data-ml="${k}">${e} Copy ${l.toLowerCase()}</button>`).join('')}</div>`:''})()}</div>`;
+  const list=items.length?mealCards(items):`<div class="small mute" style="margin:2px 4px 10px">Nothing logged yet. Tap <b>+</b> on a meal to search foods, or say what you ate in the bar below, like “2 eggs and a slice of bread”.</div>`+mealCards(items);
   $('#v-food').innerHTML=targets+adaptCard()+waterCard()+list+`<div class="row"><button class="btn grow" data-act="editFood">+ Add food</button><button class="btn grow" data-act="scan">Scan barcode</button></div><button class="mpentry" data-act="myMeals"><span class="mpi">🍱</span><span><b>My meals</b><small>${(S.meals||[]).length?`${(S.meals||[]).length} saved · log a portion in one tap`:'Save your own meals and batch cooking'}</small></span><span class="chev">›</span></button><button class="mpentry" data-act="menus"><span class="mpi">🥗</span><span><b>Your meal plan</b><small>3 days built around your calorie and protein targets</small></span><span class="chev">›</span></button><button class="mpentry" data-act="pantry"><span class="mpi">🧺</span><span><b>Cook from what you have</b><small>Share what’s in your fridge or at home and get a meal list</small></span><span class="chev">›</span></button><button class="mpentry" data-act="sweets"><span class="mpi">🧁</span><span><b>Healthy sweets</b><small>Pancakes, brownies, paxlava and more, with healthier swaps</small></span><span class="chev">›</span></button>`;
   $('#sumLine').textContent=items.length?`${items.length} items`:'';
 }
@@ -1337,6 +1338,7 @@ function foodSheet(f,ml,name){
     <div class="small mute" style="margin:8px 0 0">${F.rec?'Estimate from a typical recipe; recipes vary.':F.src==='label'?'Zero-calorie sweetener, counted as 0 kcal.':'USDA standard values ('+esc(F.src)+').'}</div>
     <div class="row" style="margin-top:14px"><button class="btn grow" data-act="close">Cancel</button><button class="btn grow acc" data-act="saveFood" data-id="${f.id}">Save</button></div>`);return}
   editFoodQ=null;const it=f||{name:name||'',cal:null,p:null,c:null,f:null};
+  if(!f&&!name)return addFoodSheet(ml);
   openSheet(`<h2>${f?'Edit food':'Add food'}</h2>${mealChips(mealPick)}${!f&&!name&&(S.meals||[]).length?`<div class="small mute" style="margin:0 0 6px">My meals · tap to log 1 portion</div><div class="scroll-x" style="margin-bottom:12px">${S.meals.slice().sort((a,b)=>(b.used||b.created||0)-(a.used||a.created||0)).slice(0,10).map(m=>`<button class="chip" data-act="mmQuick" data-id="${m.id}">🍱 ${esc(m.name)} · ${num(mmPer(m).cal)} kcal</button>`).join('')}</div>`:''}${!f&&!name&&recentFoods(1).length?`<div class="small mute" style="margin:0 0 6px">Recent · tap to add again</div><div class="scroll-x" style="margin-bottom:12px">${recentFoods(12).map(([d,x])=>`<button class="chip" data-act="rcAdd" data-d="${d}" data-id="${x.id}">${esc(x.name)}${x.fid&&x.q!=null?' · '+esc(foodAmountLabel(FDI[x.fid]||{u:{}},x.q,x.u)):''} · ${num(x.cal)} kcal</button>`).join('')}</div>`:''}
   <label class="small mute">What did you eat?</label><input id="fName" value="${esc(it.name)}" placeholder="e.g. 2 eggs and a slice of toast" style="margin-bottom:6px">
   <div class="small mute" style="margin-bottom:12px">${f?'':'Leave the numbers empty and the app estimates them from USDA data. Fill them in to save your exact numbers.'}</div>
@@ -1344,6 +1346,34 @@ function foodSheet(f,ml,name){
   <div><label class="small mute">Carbs (g)</label><input id="fC" type="text" data-n="1" inputmode="decimal" value="${it.c??''}"></div><div><label class="small mute">Fat (g)</label><input id="fF" type="text" data-n="1" inputmode="decimal" value="${it.f??''}"></div></div>
   <div class="row" style="margin-top:14px"><button class="btn grow" data-act="close">Cancel</button><button class="btn grow acc" data-act="saveFood" data-id="${f?f.id:''}">Save</button></div>`);
 }
+/* add food with live search: type, tap a food, set the amount, it goes into the chosen meal */
+let fsSel=null,fsAdded=[];
+function addFoodSheet(ml){fsSel=null;fsAdded=[];foodRet=null;mealPick=ml||null;
+  openSheet(`<div id="fsSheet"><h2>${ml?'Add to '+esc(mealLbl(ml)):'Add food'}</h2>${ml?'':mealChips(mealPick)}
+  <input id="fName" type="search" placeholder="Search foods, e.g. almond milk, eggs, plov" autocomplete="off" enterkeyhint="search" aria-label="Search foods" style="margin-bottom:8px">
+  <div id="fAdded" class="fsadded hidden"></div>
+  <div id="fRes"></div>
+  <div id="fQuick">${(S.meals||[]).length?`<div class="small mute" style="margin:6px 0">My meals · tap to log 1 portion</div><div class="scroll-x" style="margin-bottom:12px">${S.meals.slice().sort((a,b)=>(b.used||b.created||0)-(a.used||a.created||0)).slice(0,10).map(m=>`<button class="chip" data-act="mmQuick" data-id="${m.id}">🍱 ${esc(m.name)} · ${num(mmPer(m).cal)} kcal</button>`).join('')}</div>`:''}${recentFoods(1).length?`<div class="small mute" style="margin:6px 0">Recent · tap to add again</div><div class="scroll-x" style="margin-bottom:12px">${recentFoods(12).map(([d,x])=>`<button class="chip" data-act="rcAdd" data-d="${d}" data-id="${x.id}">${esc(x.name)}${x.fid&&x.q!=null?' · '+esc(foodAmountLabel(FDI[x.fid]||{u:{}},x.q,x.u)):''} · ${num(x.cal)} kcal</button>`).join('')}</div>`:''}</div>
+  <details class="tdet fsown"><summary>Not on the list? Enter your own numbers</summary>
+    <div class="small mute" style="margin:6px 0 8px">For the whole amount you ate. Type the name in the search box above.</div>
+    <div class="g2"><div><label class="small mute">Calories (kcal)</label><input id="fCal" type="text" data-n="1" inputmode="decimal"></div><div><label class="small mute">Protein (g)</label><input id="fP" type="text" data-n="1" inputmode="decimal"></div>
+    <div><label class="small mute">Carbs (g)</label><input id="fC" type="text" data-n="1" inputmode="decimal"></div><div><label class="small mute">Fat (g)</label><input id="fF" type="text" data-n="1" inputmode="decimal"></div></div>
+    <button class="btn acc" data-act="saveFood" data-id="" style="width:100%;margin-top:10px">Save with my numbers</button></details>
+  <div class="row" style="margin-top:14px"><button class="btn grow" data-act="close">Done</button><button class="btn grow" data-act="saveFood" data-id="" id="fsTyped">Add what I typed</button></div>
+  <div class="tiny mute" style="margin-top:8px">Tip: you can also type a whole sentence, like “2 eggs and a slice of toast”, and tap Add what I typed.</div></div>`);
+  setTimeout(()=>{const i=$('#fName');if(i)i.focus()},50)}
+function fsRender(){const box=$('#fRes'),q=($('#fName')||{}).value||'';if(!box)return;const quick=$('#fQuick');if(quick)quick.classList.toggle('hidden',!!q.trim()||!!fsSel);
+  if(fsSel){const F=FDI[fsSel.id];const x=makeItem(F,fsSel.q,fsSel.u,false);
+    box.innerHTML=`<div class="fsamt"><div class="row" style="align-items:center;gap:10px">${foodTile(F.name,44)}<div style="flex:1;min-width:0"><b>${esc(F.name)}</b><div class="small mute">${num(F.k)} kcal per 100 g${F.src==='label'&&F.id!=='sweetener'?' · check your label':F.src==='mine'?' · my food':F.rec?' · typical recipe':''}</div></div></div>
+    <div class="damt" style="margin-top:10px"><input id="fsQ" type="text" data-n="1" inputmode="decimal" value="${+(+fsSel.q).toFixed(2)}" aria-label="Amount"><select id="fsU" aria-label="Unit">${unitOpts(F,fsSel.u)}</select><span class="mute small" id="fsG">${fsSel.u==='g'?'':x.grams+' g'}</span></div>
+    ${RAWC[F.id]||RAWC_R[F.id]?`<div class="rawtg" role="group" aria-label="How you weighed it"><button data-act="fsRaw" data-v="cooked" class="${RAWC[F.id]?'on':''}">Weighed cooked</button><button data-act="fsRaw" data-v="raw" class="${RAWC_R[F.id]?'on':''}">Weighed raw / dry</button></div>`:''}
+    <div class="small dmac" id="fsM" style="margin-top:6px">${macroLine(x)}</div>
+    <div class="row" style="margin-top:10px"><button class="btn grow" data-act="fsBack">Back</button><button class="btn grow acc" data-act="fsAdd">Add${mealPick?' to '+esc(mealLbl(mealPick)):''}</button></div></div>`;return}
+  if(fkey(q).length<2){box.innerHTML='';return}
+  const out=foodSearch(q,10);
+  box.innerHTML=out.length?`<div class="swsug">${out.map(F=>{const d=dfltAmount(F,false),x=makeItem(F,d.q,d.u,false);return `<button data-act="fsPick" data-id="${F.id}">${foodTile(F.name,34)}<span><b>${esc(F.name)}</b><small>${esc(foodAmountLabel(F,d.q,d.u))}${d.u==='g'?'':' ('+x.grams+' g)'} · ${num(x.cal)} kcal${F.src==='mine'?' · my food':''}</small></span></button>`}).join('')}</div>`
+    :`<div class="small mute" style="padding:6px 2px 10px">${/\d|\band\b|,/.test(q)?'Looks like a sentence: tap <b>Add what I typed</b>.':'No match. Try another word, or enter your own numbers below.'}</div>`}
+function fsUpd(){if(!fsSel)return;const F=FDI[fsSel.id];fsSel.q=Number(($('#fsQ')||{}).value)||0;fsSel.u=($('#fsU')||{}).value||fsSel.u;const x=makeItem(F,fsSel.q,fsSel.u,false);const m=$('#fsM');if(m)m.innerHTML=macroLine(x);const g=$('#fsG');if(g)g.textContent=fsSel.u==='g'?'':x.grams+' g'}
 function editFoodChanged(){const F=FDI[editFoodQ.fid];const q=Number($('#efQ').value)||0,u=$('#efU').value;const x=makeItem(F,q,u,false);editFoodQ={fid:F.id,q,u,x};
   $('#efM').innerHTML=macroLine(x);$('#efG').textContent=u==='g'?'':x.grams+' g'}
 /* ---------- LOG: body ---------- */
@@ -4258,6 +4288,7 @@ document.addEventListener('change',e=>{
   if(el.dataset&&el.dataset.noid){const ids=new Set(S.settings.menuNoIds||[]);if(el.checked)ids.add(el.dataset.noid);else ids.delete(el.dataset.noid);S.settings.menuNoIds=[...ids];save();return}
   if(el.dataset&&el.dataset.df==='u'&&draftKind==='food'){draftAmountChanged(+el.dataset.di);return}
   if(el.id==='efU'){editFoodChanged();return}
+  if(el.id==='fsU'){fsUpd();return}
   if(el.dataset.f){
     const w=workout(curDate);const en=w&&w.entries.find(x=>x.id===el.dataset.e);const st=en&&en.sets.find(x=>x.id===el.dataset.s);if(!st)return;
     const v=el.value===''?null:Number(el.value);
@@ -4301,6 +4332,8 @@ document.addEventListener('input',e=>{
   if(e.target.id==='prG'){prTotal();return}
   if(e.target.dataset&&e.target.dataset.df==='q'&&draftKind==='food'){draftAmountChanged(+e.target.dataset.di);return}
   if(e.target.id==='efQ'){editFoodChanged();return}
+  if(e.target.id==='fName'&&$('#fsSheet')){fsSel=null;fsRender();return}
+  if(e.target.id==='fsQ'){fsUpd();return}
   if(e.target.id==='sessMin'){$('#sessEst').innerHTML=sessEstText(e.target.value,sessPick);return}
   if(e.target.id==='libSearch'){libQ=e.target.value;renderLibOut();return}
   if(OB&&['obAge','obH','obW','obGW'].includes(e.target.id)){obReadInputs();const st=onbSteps()[OB.step];const v=st==='age'?(OB.age>=13&&OB.age<=100):st==='height'?Number(OB.h)>0:st==='weight'?Number(OB.w)>0:(Number(OB.gw)>0&&Number(OB.gw)>=(OB.unit==='kg'?healthyMin():healthyMin()/KG_PER_LB)-0.05);
@@ -4501,6 +4534,13 @@ document.addEventListener('click',e=>{
     case 'cpMl':cpTo.ml=b.dataset.k;openCopyMeal();break;
     case 'cpGo':{const its=(S.food[cpSrc.d]||[]).filter(f=>f.ml===cpSrc.ml);if(!its.length||(cpTo.d===cpSrc.d&&cpTo.ml===cpSrc.ml))break;const t=cpTo.d,ml=cpTo.ml;const undo=copyFood(its,t,ml);closeSheet();curDate=t;tab='food';render();window.scrollTo(0,0);toast(`Copied to ${mealLabel(ml)} · ${shortDate(t)}`,undo);break}
     case 'cpPrev':{const ml=b.dataset.ml,from=addDays(curDate,-1);const its=(S.food[from]||[]).filter(f=>f.ml===ml);if(!its.length)break;const undo=copyFood(its,curDate,ml);renderLog();toast(`Copied ${its.length} item${its.length===1?'':'s'}`,undo);break}
+    case 'fsPick':{const F=FDI[b.dataset.id];if(!F)break;const d=dfltAmount(F,false);fsSel={id:F.id,q:d.q,u:d.u};fsRender();const q=$('#fsQ');if(q){q.focus();q.select()}break}
+    case 'fsBack':fsSel=null;fsRender();break;
+    case 'fsRaw':{if(!fsSel)break;const id=fsSel.id,to=b.dataset.v==='raw'?(RAWC[id]||id):(RAWC_R[id]||id);if(to===id)break;const F=FDI[to],x=makeItem(FDI[id],fsSel.q,fsSel.u,false);if(!['g','ml','kg','l'].includes(fsSel.u)&&!F.u[fsSel.u]){fsSel.q=x.grams;fsSel.u='g'}fsSel.id=to;fsRender();break}
+    case 'fsAdd':{if(!fsSel)break;fsUpd();if(!(fsSel.q>0)){toast('Enter the amount');break}if(needMeal())break;const F=FDI[fsSel.id],x=makeItem(F,fsSel.q,fsSel.u,false);delete x.assumed;
+      const d=curDate,before=snap();S.food[d]=S.food[d]||[];S.food[d].push(Object.assign({id:uid()},x,{ml:mealPick}));save();renderLog();
+      fsAdded.push(F.name);toast('Added '+F.name+' to '+mealLbl(mealPick),()=>{restore(d,before);fsAdded.pop();const a=$('#fAdded');if(a)a.textContent=fsAdded.length?'Added: '+fsAdded.join(', '):''});
+      fsSel=null;const i=$('#fName');if(i){i.value='';i.focus()}const a=$('#fAdded');if(a){a.classList.remove('hidden');a.textContent='✓ Added: '+fsAdded.join(', ')}fsRender();break}
     case 'rcAdd':{const x=(S.food[b.dataset.d]||[]).find(f=>f.id===b.dataset.id);if(!x)break;if(needMeal())break;const ml=mealPick;const undo=copyFood([x],curDate,ml);closeSheet();tab='food';render();toast(x.name+' added to '+mealLabel(ml),undo);break}
     case 'myMeals':openMyMeals();$('#sheet').scrollTop=0;break;
     case 'mmNew':mmNewEd();openMealEd();$('#sheet').scrollTop=0;break;
