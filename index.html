@@ -306,6 +306,7 @@ nav svg{width:25px;height:25px}
 .setrow.sdone .fld{opacity:.62}
 .fsadded{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--lime) 35%,var(--card));font-size:13px;font-weight:700}
 .fsamt{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+#updBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:90;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--forest);color:#f1f5ec;font-weight:750;box-shadow:0 8px 24px rgba(0,0,0,.2)}#updBar.hidden{display:none}#updBar button{background:var(--lime);color:#17261f;border-radius:999px;padding:8px 16px;font-weight:850}
 .rcard{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px;margin-bottom:8px;border:1px solid var(--line);border-radius:18px;background:var(--card);font:inherit;color:inherit}
 .rce{font-size:30px;line-height:1;width:48px;height:48px;border-radius:14px;background:var(--field);display:grid;place-items:center;flex:0 0 48px}.rct{display:flex;flex-direction:column;gap:2px;min-width:0}.rct b{font-size:15px}.rct small{color:var(--mute);font-size:12px}.rct span{font-size:13px}.rct em{font-style:normal;font-size:12px;color:var(--accink);font-weight:700}.rct em.miss{color:#c2410c}
 .rchome{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:0 0 10px}.rchome input{width:18px;height:18px}
@@ -663,6 +664,7 @@ span.swhero{display:grid;place-items:center;font-size:80px}
   <div id="voiceHelp" class="hidden"></div>
 </div>
 <div id="timer" class="hidden"><span class="tlw"><span id="timerLab">Rest</span><span id="timerTxt">1:30</span></span><button data-act="tadd" data-s="-15">−15</button><button data-act="tadd" data-s="15">+15</button><button data-act="tstop" aria-label="Stop timer">✕</button></div>
+<div id="updBar" class="hidden" role="status"><span>New version ready</span><button data-act="doUpdate">Update</button></div>
 <div id="toast" class="hidden"></div>
 <div id="sheetWrap" class="hidden"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="onb" class="hidden"><div class="in" id="onbIn"></div></div>
@@ -2008,6 +2010,7 @@ function renderSet(){
     <div class="row"><button class="btn grow" data-act="export">Export backup</button><label class="btn grow" for="importFile">Import backup</label><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
     <button class="btn bad" data-act="wipe" style="margin-top:10px;width:100%">Erase all data</button>
   </div>
+  <div class="tiny mute" style="text-align:center;margin:8px 0">Version ${APP_V}</div>
   <details class="about"><summary>About and credits</summary><div class="small mute" style="line-height:1.5;margin-top:8px">Food values: USDA FoodData Central, SR Legacy (public domain), via the TempoLife food dataset (tempolife.app), CC-BY-4.0. Dish values are estimates from typical recipes. Scanned products: Open Food Facts (openfoodfacts.org), ODbL. Dessert photos: Unsplash (unsplash.com), free under the Unsplash License. Exercise links: ACE Fitness and NHS. Calories burned: 2024 Adult Compendium of Physical Activities. Hand portions: British Nutrition Foundation, British Dietetic Association, US Human Performance Resources by CHAMP (HPRC).</div></details>`;
 }
 
@@ -4224,6 +4227,15 @@ async function runOCR(file){
 $('#scanBtn').addEventListener('click',()=>openSummary());
 
 /* speech */
+const APP_V='2026-12-18.2';
+/* update check: on opening and when coming back to the app, ask the server (skipping caches) for the newest version */
+let updLast=0;
+async function checkUpdate(){if(Date.now()-updLast<60000)return;updLast=Date.now();
+  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
+    if(m&&m[1]!==APP_V&&m[1]>APP_V){const bar=$('#updBar');if(bar){bar.querySelector('span').textContent='New version ready';bar.classList.remove('hidden')}}}catch(e){}}
+function doUpdate(){location.replace(location.pathname+'?v='+Date.now())}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setTimeout(checkUpdate,2500);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,listening=false,heard='',recSil=null,recMax=null,recKill=null,recDrop=false;
 function voiceHelp(msg){const h=$('#voiceHelp');h.textContent=msg;h.classList.toggle('hidden',!msg)}
@@ -4477,6 +4489,7 @@ document.addEventListener('click',e=>{
       const it={name:name||'Food',cal,p,c,f:fa,est:false};if(mealPick)it.ml=mealPick;
       if(b.dataset.id){const f=S.food[d].find(x=>x.id===b.dataset.id);for(const k of ['fid','q','u','grams'])delete f[k];Object.assign(f,it)}else S.food[d].push(Object.assign({id:uid()},it));
       save();closeSheet();renderLog();if(!b.dataset.id)toast(it.cal==null?'Added to '+mealLbl(it.ml)+' without calories':'Added to '+mealLbl(it.ml),()=>restore(d,before));break}
+    case 'doUpdate':doUpdate();break;
     case 'editHeard':{const t=draftText;closeSheet();const box=$('#say');box.value=t;voiceHelp('Fix the words, then tap → to send.');setTimeout(()=>{box.focus();try{box.setSelectionRange(t.length,t.length)}catch(e){}},80);break}
     case 'delDraft':{syncDraft();draft.splice(+b.dataset.i,1);drRepI=null;showFoodDraft();break}
     case 'drRaw':{syncDraft();const d=draft[+b.dataset.i];if(!d||!d.fid)break;const to=b.dataset.v==='raw'?(RAWC[d.fid]||d.fid):(RAWC_R[d.fid]||d.fid);if(to===d.fid)break;const F=FDI[to];
