@@ -5,6 +5,9 @@
 
 using System.Security.Claims;
 using System.Security.Cryptography;
+using System.Net;
+using System.Net.Mail;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.RateLimiting;
@@ -70,7 +73,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-const string Version = "2026-12-19.1";
+const string Version = "2026-12-19.2";
 var hasher = new PasswordHasher<object>();
 var nobody = new object();
 
@@ -157,6 +160,88 @@ auth.MapPost("/signin", async (Creds b, NpgsqlDataSource ds) =>
     return Results.Ok(new { token = Tokens.Make(id), user = new { id, email } });
 });
 
+// Password reset: a 6-digit code is emailed and is valid for 15 minutes and 5 tries.
+// The answer is the same whether or not the email has an account, so nobody can use this to find out who is signed up.
+auth.MapPost("/forgot", async (EmailOnly b, NpgsqlDataSource ds, IConfiguration cfg, ILogger<Program> log) =>
+{
+    var email = NormEmail(b.Email);
+    if (email is null) return Error("Enter a valid email address.", 400);
+    const string sent = "If an account exists for this email, we've sent a code to it.";
+
+    await using var c = await ds.OpenConnectionAsync();
+    Guid? id = null;
+    await using (var cmd = new NpgsqlCommand("select id from users where email = $1", c))
+    {
+        cmd.Parameters.AddWithValue(email);
+        if (await cmd.ExecuteScalarAsync() is Guid g) id = g;
+    }
+    if (id is null) return Results.Ok(new { message = sent });
+
+    var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+    await using (var cmd = new NpgsqlCommand(
+        "insert into password_resets (user_id, code_hash, expires_at, tries) values ($1, $2, now() + interval '15 minutes', 0) " +
+        "on conflict (user_id) do update set code_hash = excluded.code_hash, expires_at = excluded.expires_at, tries = 0", c))
+    {
+        cmd.Parameters.AddWithValue(id.Value);
+        cmd.Parameters.AddWithValue(CodeHash(id.Value, code));
+        await cmd.ExecuteNonQueryAsync();
+    }
+
+    try
+    {
+        await Mail.Send(cfg, email, "Your SkillSet code: " + code,
+            $"Your SkillSet password reset code is {code}\n\nIt works for 15 minutes. If you didn't ask for this, you can ignore this email.\n\nSkillSet");
+    }
+    catch (Exception e)
+    {
+        log.LogError(e, "Reset email failed");
+        return Error("We couldn't send the email right now. Try again in a few minutes.", 503);
+    }
+    return Results.Ok(new { message = sent });
+});
+
+auth.MapPost("/reset", async (ResetBody b, NpgsqlDataSource ds) =>
+{
+    if (Keys.Current is null && !await Keys.TryInit(ds)) return Unavailable();
+    var email = NormEmail(b.Email);
+    const string bad = "That code is wrong or has expired. Ask for a new one.";
+    if (email is null || string.IsNullOrWhiteSpace(b.Code)) return Error(bad, 400);
+    if (b.Password is null || b.Password.Length < 8 || b.Password.Length > 200)
+        return Error("Use a password of at least 8 characters.", 400);
+
+    await using var c = await ds.OpenConnectionAsync();
+    Guid id = Guid.Empty; byte[]? hash = null; var tries = 0; var expired = true;
+    await using (var cmd = new NpgsqlCommand(
+        "select u.id, r.code_hash, r.tries, r.expires_at < now() from users u join password_resets r on r.user_id = u.id where u.email = $1", c))
+    {
+        cmd.Parameters.AddWithValue(email);
+        await using var r = await cmd.ExecuteReaderAsync();
+        if (await r.ReadAsync()) { id = r.GetGuid(0); hash = r.GetFieldValue<byte[]>(1); tries = r.GetInt32(2); expired = r.GetBoolean(3); }
+    }
+    if (hash is null || expired || tries >= 5) return Error(bad, 400);
+
+    if (!CryptographicOperations.FixedTimeEquals(hash, CodeHash(id, b.Code.Trim())))
+    {
+        await using var up = new NpgsqlCommand("update password_resets set tries = tries + 1 where user_id = $1", c);
+        up.Parameters.AddWithValue(id);
+        await up.ExecuteNonQueryAsync();
+        return Error(bad, 400);
+    }
+
+    await using (var up = new NpgsqlCommand("update users set password_hash = $1 where id = $2", c))
+    {
+        up.Parameters.AddWithValue(hasher.HashPassword(nobody, b.Password));
+        up.Parameters.AddWithValue(id);
+        await up.ExecuteNonQueryAsync();
+    }
+    await using (var del = new NpgsqlCommand("delete from password_resets where user_id = $1", c))
+    {
+        del.Parameters.AddWithValue(id);
+        await del.ExecuteNonQueryAsync();
+    }
+    return Results.Ok(new { token = Tokens.Make(id), user = new { id, email } });
+});
+
 app.MapGet("/me", async (ClaimsPrincipal u, NpgsqlDataSource ds) =>
 {
     if (UserId(u) is not Guid id) return Results.Unauthorized();
@@ -225,12 +310,16 @@ static string? NormEmail(string? e)
     return e.Length <= 254 && Regex.IsMatch(e, @"^[^@\s]+@[^@\s]+\.[^@\s]+$") ? e : null;
 }
 
+static byte[] CodeHash(Guid id, string code) => SHA256.HashData(Encoding.UTF8.GetBytes(id.ToString("N") + ":" + code));
+
 static IResult Error(string message, int status) => Results.Json(new { error = message }, statusCode: status);
 
 static IResult Unavailable() =>
     Error("The server can't reach the database right now. Try again in a minute.", 503);
 
 record Creds(string? Email, string? Password);
+record EmailOnly(string? Email);
+record ResetBody(string? Email, string? Code, string? Password);
 record DataBody(JsonElement Data);
 
 static class Tokens
@@ -301,9 +390,39 @@ static class Keys
             data jsonb not null,
             updated_at timestamptz not null default now()
         );
+        create table if not exists password_resets (
+            user_id uuid primary key references users (id) on delete cascade,
+            code_hash bytea not null,
+            expires_at timestamptz not null,
+            tries int not null default 0
+        );
         create table if not exists server_keys (
             name text primary key,
             value bytea not null
         );
         """;
+}
+
+// Sends email from noreply@fitskillset.com through SmarterASP.net's mail server.
+// The password comes from appsettings.Production.json (written by the deploy workflow from the SMTP_PASSWORD secret).
+static class Mail
+{
+    public static async Task Send(IConfiguration cfg, string to, string subject, string body)
+    {
+        var from = cfg["Smtp:From"] ?? "noreply@fitskillset.com";
+        using var client = new SmtpClient(cfg["Smtp:Host"] ?? "mail5019.site4now.net", int.Parse(cfg["Smtp:Port"] ?? "587"))
+        {
+            EnableSsl = true,
+            Credentials = new NetworkCredential(cfg["Smtp:User"] ?? from, cfg["Smtp:Password"]),
+            Timeout = 20000,
+        };
+        using var msg = new MailMessage(new MailAddress(from, "SkillSet"), new MailAddress(to))
+        {
+            Subject = subject,
+            Body = body,
+            BodyEncoding = Encoding.UTF8,
+            SubjectEncoding = Encoding.UTF8,
+        };
+        await client.SendMailAsync(msg);
+    }
 }

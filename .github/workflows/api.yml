@@ -64,10 +64,12 @@ jobs:
         shell: pwsh
         env:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: |
+          if (-not $env:SMTP_PASSWORD) { Write-Output "::error::The SMTP_PASSWORD secret is missing."; exit 1 }
           $pw = $env:DB_PASSWORD -replace '"', '""'
           $cs = "Host=$env:DB_HOST;Port=$env:DB_PORT;Database=$env:DB_NAME;Username=$env:DB_USER;Password=`"$pw`";SSL Mode=Prefer;Timeout=20"
-          @{ ConnectionStrings = @{ Db = $cs } } | ConvertTo-Json -Depth 3 | Set-Content -Encoding utf8 api/out/appsettings.Production.json
+          @{ ConnectionStrings = @{ Db = $cs }; Smtp = @{ Host = 'mail5019.site4now.net'; Port = '587'; User = 'noreply@fitskillset.com'; From = 'noreply@fitskillset.com'; Password = $env:SMTP_PASSWORD } } | ConvertTo-Json -Depth 3 | Set-Content -Encoding utf8 api/out/appsettings.Production.json
 
       - name: Upload to site2 with Web Deploy
         shell: pwsh

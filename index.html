@@ -3618,6 +3618,30 @@ function accountHTML(mode,inWelcome){
   <button class="btn oauth" data-act="acOauth" data-p="google" ${off?'disabled':''}>G&nbsp; Continue with Google</button>
   <div class="small mute" style="text-align:center;margin-top:14px">${su?'Already have an account? <button class="link" data-act="acMode" data-m="signin">Sign in</button>':'New here? <button class="link" data-act="acMode" data-m="signup">Create an account</button>'}</div>
   ${!su?`<button class="btn" data-act="acRestore" style="width:100%;margin-top:16px">Restore from a backup file</button>`:''}</div>`}
+/* forgot password: email a 6-digit code, then set a new password with it */
+var fgEmail='',fgInW=false;
+function forgotHTML(step){const inW=fgInW;
+  return `<div class="acct">${inW?'<button class="btn sm" data-act="acMode" data-m="signin">← Back</button>':''}
+  <h1 style="margin-top:14px">Reset your password</h1>
+  ${step===1?`<p class="lead">Enter your account email. We’ll send you a 6-digit code.</p>
+  <label class="small mute">Email</label><input id="fgEmail" type="email" autocomplete="email" inputmode="email" value="${esc(fgEmail)}" style="margin:6px 0 14px">
+  <button class="btn acc" data-act="fgSend" style="width:100%">Send code</button>`
+  :`<p class="lead">If <b>${esc(fgEmail)}</b> has an account, a code is on its way. Check your spam folder too. The code works for 15 minutes.</p>
+  <label class="small mute">Code</label><input id="fgCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="margin:6px 0 10px;letter-spacing:4px">
+  <label class="small mute">New password (at least 8 characters)</label><input id="fgPw" type="password" autocomplete="new-password" style="margin:6px 0 14px">
+  <button class="btn acc" data-act="fgReset" style="width:100%">Set new password</button>
+  <button class="link" data-act="fgSend" data-again="1" style="margin:12px 0 0">Send a new code</button>`}
+  <div class="small mute" style="text-align:center;margin-top:14px"><button class="link" data-act="acMode" data-m="signin">Back to sign in</button></div></div>`}
+function showForgot(step){const h=forgotHTML(step);if(fgInW){$('#onbIn').innerHTML=h;$('#onb').scrollTop=0}else openSheet(h)}
+async function fgSend(again){const el=$('#fgEmail');if(el)fgEmail=el.value.trim();if(!fgEmail){toast('Enter your email first');return}if(acBusy)return;acBusy=true;
+  try{const r=await api('/auth/forgot','POST',{email:fgEmail});if(!r.ok){toast(apiErr(r));return}if(again)toast('New code sent');showForgot(2)}
+  finally{acBusy=false}}
+async function fgReset(){const code=($('#fgCode').value||'').trim(),password=$('#fgPw').value;
+  if(!/^\d{6}$/.test(code)){toast('Enter the 6-digit code from the email');return}
+  if(password.length<8){toast('Use a password of at least 8 characters');return}if(acBusy)return;acBusy=true;
+  try{const r=await api('/auth/reset','POST',{email:fgEmail,code,password});if(!r.ok||!r.body.token){toast(apiErr(r));return}
+    setToken(r.body.token);toast('Password changed');await afterSignIn(r.body.user)}
+  finally{acBusy=false}}
 var acBusy=false;
 async function acSubmit(mode){if(!cloudReady()||acBusy)return;const email=$('#acEmail').value.trim(),password=$('#acPw').value;
   if(!email||password.length<8){toast('Enter your email and a password of at least 8 characters');return}
@@ -4241,7 +4265,7 @@ async function runOCR(file){
 $('#scanBtn').addEventListener('click',()=>openSummary());
 
 /* speech */
-const APP_V='2026-12-19.2';
+const APP_V='2026-12-19.3';
 /* update check: on opening and when coming back to the app, ask the server (skipping caches) for the newest version */
 let updLast=0;
 async function checkUpdate(){if(Date.now()-updLast<60000)return;updLast=Date.now();
@@ -4437,7 +4461,9 @@ document.addEventListener('click',e=>{
     case 'acMode':{const m=b.dataset.m;if(!$('#onb').classList.contains('hidden'))$('#onbIn').innerHTML=accountHTML(m,true);else openSheet(accountHTML(m,false));break}
     case 'acOpen':openSheet(accountHTML(b.dataset.m,false));break;
     case 'acSubmit':acSubmit(b.dataset.m).catch(()=>toast('Couldn’t reach the account service'));break;
-    case 'acForgot':toast('Password reset by email isn’t switched on yet. It’s coming soon.');break;
+    case 'acForgot':{const e=$('#acEmail');fgEmail=e?e.value.trim():fgEmail;fgInW=!!b.closest('#onbIn');showForgot(1);break}
+    case 'fgSend':fgSend(!!b.dataset.again).catch(()=>toast('Couldn’t reach the account service'));break;
+    case 'fgReset':fgReset().catch(()=>toast('Couldn’t reach the account service'));break;
     case 'acOauth':toast((b.dataset.p==='apple'?'Sign in with Apple':'Sign in with Google')+' comes with the App Store version. Use email for now.');break;
     case 'acRestore':{const f=$('#importFile');if(f){f.click();break}leaveWelcome();$('#onb').classList.add('hidden');S.welcomed=true;tab='me';render();setTimeout(()=>{const x=$('#importFile');x&&x.click()},80);break}
     case 'acOut':setToken('');delete S.account;save();render();toast('Signed out. Your data stays on this phone.');break;
