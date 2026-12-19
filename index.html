@@ -3590,12 +3590,20 @@ function welcomeHTML(){
 function showWelcome(){$('#onb').classList.remove('hidden');$('#onb').classList.add('dark');$('#onbIn').innerHTML=welcomeHTML();$('#onb').scrollTop=0}
 function leaveWelcome(){$('#onb').classList.remove('dark')}
 
-/* ---------- accounts (ready for a cloud database; switched off until it is configured) ----------
-   To switch on: create a Supabase project, run the SQL in the README, then fill in CLOUD below. */
-var CLOUD={url:'',anonKey:''};
-function cloudReady(){return !!(CLOUD&&CLOUD.url&&CLOUD.anonKey)}
-var sbc=null;
-async function cloud(){if(!cloudReady())return null;if(!sbc){await loadLib('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js',()=>!!window.supabase);sbc=window.supabase.createClient(CLOUD.url,CLOUD.anonKey)}return sbc}
+/* ---------- accounts: SkillSet API on SmarterASP.net (PostgreSQL behind it) ----------
+   The sign-in token is kept in its own storage key, not in S, so it is never uploaded or put in a backup file. */
+var CLOUD={api:'https://nicoazeri-001-site2.ltempurl.com'};
+const TOKEN_KEY='skillset.token';
+function cloudReady(){return !!(CLOUD&&CLOUD.api)}
+function getToken(){try{return localStorage.getItem(TOKEN_KEY)||''}catch(e){return ''}}
+function setToken(t){try{t?localStorage.setItem(TOKEN_KEY,t):localStorage.removeItem(TOKEN_KEY)}catch(e){}}
+/* calls the API; returns {ok,status,body}. Never throws for an HTTP error, only when the server can't be reached. */
+async function api(path,method,body){const h={'Content-Type':'application/json'};const t=getToken();if(t)h.Authorization='Bearer '+t;
+  const r=await fetch(CLOUD.api+path,{method:method||'GET',headers:h,body:body===undefined?undefined:JSON.stringify(body)});
+  let j=null;try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,body:j||{}}}
+function apiErr(r){return r.status===429?'Too many tries. Wait a minute and try again.':(r.body&&r.body.error)||'Something went wrong on the server. Try again.'}
+/* the server no longer accepts this sign-in (expired or account deleted): sign out on this phone, keep the data */
+function signedOutByServer(){setToken('');if(S.account){delete S.account;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();toast('You were signed out. Sign in again to keep backing up. Your data stays on this phone.')}}
 function accountHTML(mode,inWelcome){
   const off=!cloudReady();const su=mode==='signup';
   return `<div class="acct">${inWelcome?'<button class="btn sm" data-act="wBack">← Back</button>':''}
@@ -3609,24 +3617,29 @@ function accountHTML(mode,inWelcome){
   <button class="btn oauth" data-act="acOauth" data-p="apple" ${off?'disabled':''}> Continue with Apple</button>
   <button class="btn oauth" data-act="acOauth" data-p="google" ${off?'disabled':''}>G&nbsp; Continue with Google</button>
   <div class="small mute" style="text-align:center;margin-top:14px">${su?'Already have an account? <button class="link" data-act="acMode" data-m="signin">Sign in</button>':'New here? <button class="link" data-act="acMode" data-m="signup">Create an account</button>'}</div>
-  ${off&&!su?`<button class="btn" data-act="acRestore" style="width:100%;margin-top:16px">Restore from a backup file</button>`:''}</div>`}
-async function acSubmit(mode){const c=await cloud();if(!c)return;const email=$('#acEmail').value.trim(),password=$('#acPw').value;
+  ${!su?`<button class="btn" data-act="acRestore" style="width:100%;margin-top:16px">Restore from a backup file</button>`:''}</div>`}
+var acBusy=false;
+async function acSubmit(mode){if(!cloudReady()||acBusy)return;const email=$('#acEmail').value.trim(),password=$('#acPw').value;
   if(!email||password.length<8){toast('Enter your email and a password of at least 8 characters');return}
-  const r=mode==='signup'?await c.auth.signUp({email,password}):await c.auth.signInWithPassword({email,password});
-  if(r.error){toast(r.error.message);return}
-  if(mode==='signup'&&!r.data.session){toast('Check your email to confirm your account');return}
-  await afterSignIn()}
-async function afterSignIn(){const c=await cloud();const {data}=await c.auth.getSession();const u=data.session&&data.session.user;if(!u)return;
-  S.account={id:u.id,email:u.email};const remote=await c.from('skillset_data').select('data,updated_at').eq('user_id',u.id).maybeSingle();
+  acBusy=true;const btn=document.querySelector('[data-act=acSubmit]');if(btn){btn.disabled=true;btn.textContent=mode==='signup'?'Creating account…':'Signing in…'}
+  try{const r=await api(mode==='signup'?'/auth/signup':'/auth/signin','POST',{email,password});
+    if(!r.ok||!r.body.token){toast(apiErr(r));return}
+    setToken(r.body.token);await afterSignIn(r.body.user)}
+  finally{acBusy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=mode==='signup'?'Create account':'Sign in'}}}
+async function afterSignIn(u){if(!u)return;
+  S.account={id:u.id,email:u.email};const rr=await api('/data');
+  if(rr.status===401){signedOutByServer();return}
+  if(!rr.ok){toast(apiErr(rr));return}
+  const remote={data:rr.body.data?{data:rr.body.data}:null};
   if(remote.data&&remote.data.data){const hasLocal=Object.keys(S.workouts).length+Object.keys(S.food).length+Object.keys(S.body).length>0;
     if(!hasLocal){const acc=S.account;S=Object.assign(defaultState(),remote.data.data);S.account=acc;S.welcomed=true;save();finishWelcome();toast('Signed in. Your data is here.');return}
     askConfirm('Your account already has data. Replace what is on this phone with the account data?','Use account data',()=>{const acc=S.account;S=Object.assign(defaultState(),remote.data.data);S.account=acc;S.welcomed=true;save();finishWelcome();toast('Account data loaded')});return}
   S.welcomed=true;save();await cloudPush();finishWelcome();toast('Signed in')}
 var cloudT=null;
 function cloudQueue(){if(!cloudReady()||!S.account)return;clearTimeout(cloudT);cloudT=setTimeout(cloudPush,3000)}
-async function cloudPush(){const c=await cloud();if(!c||!S.account)return;try{await c.from('skillset_data').upsert({user_id:S.account.id,data:S,updated_at:new Date().toISOString()})}catch(e){}}
+async function cloudPush(){if(!cloudReady()||!S.account||!getToken())return;try{const r=await api('/data','PUT',{data:S});if(r.status===401||r.status===404)signedOutByServer()}catch(e){}}
 function finishWelcome(){leaveWelcome();closeSheet();if(needsOnb())startOnb(false);else{$('#onb').classList.add('hidden');render()}}
-function accountCard(){return `<div class="card set-sec"><h2>Account</h2>${S.account?`<div class="small mute" style="margin-bottom:10px">Signed in as <b>${esc(S.account.email||'')}</b>. Your data backs up automatically.</div><button class="btn sm" data-act="acOut">Sign out</button>`
+function accountCard(){return `<div class="card set-sec"><h2>Account</h2>${S.account?`<div class="small mute" style="margin-bottom:10px">Signed in as <b>${esc(S.account.email||'')}</b>. Your data backs up automatically.</div><div class="row"><button class="btn sm" data-act="acOut">Sign out</button><button class="btn sm" data-act="acDel">Delete account</button></div>`
   :`<div class="small mute" style="margin-bottom:10px">${cloudReady()?'Create an account to back up your data and use SkillSet on more than one phone.':'Accounts are coming. For now your data stays on this phone; use Backup below to move it.'}</div><div class="row"><button class="btn sm" data-act="acOpen" data-m="signup">Create account</button><button class="btn sm" data-act="acOpen" data-m="signin">Sign in</button></div>`}</div>`}
 
 /* ---------- my plans (chosen at setup, changeable later) ---------- */
@@ -4228,7 +4241,7 @@ async function runOCR(file){
 $('#scanBtn').addEventListener('click',()=>openSummary());
 
 /* speech */
-const APP_V='2026-12-19.1';
+const APP_V='2026-12-19.2';
 /* update check: on opening and when coming back to the app, ask the server (skipping caches) for the newest version */
 let updLast=0;
 async function checkUpdate(){if(Date.now()-updLast<60000)return;updLast=Date.now();
@@ -4424,10 +4437,13 @@ document.addEventListener('click',e=>{
     case 'acMode':{const m=b.dataset.m;if(!$('#onb').classList.contains('hidden'))$('#onbIn').innerHTML=accountHTML(m,true);else openSheet(accountHTML(m,false));break}
     case 'acOpen':openSheet(accountHTML(b.dataset.m,false));break;
     case 'acSubmit':acSubmit(b.dataset.m).catch(()=>toast('Couldn’t reach the account service'));break;
-    case 'acForgot':(async()=>{const c=await cloud();const e=$('#acEmail').value.trim();if(!c||!e){toast('Enter your email first');return}const r=await c.auth.resetPasswordForEmail(e);toast(r.error?r.error.message:'Password reset email sent')})();break;
-    case 'acOauth':(async()=>{const c=await cloud();if(!c)return;const r=await c.auth.signInWithOAuth({provider:b.dataset.p,options:{redirectTo:location.href.split('#')[0]}});if(r.error)toast(r.error.message)})();break;
+    case 'acForgot':toast('Password reset by email isn’t switched on yet. It’s coming soon.');break;
+    case 'acOauth':toast((b.dataset.p==='apple'?'Sign in with Apple':'Sign in with Google')+' comes with the App Store version. Use email for now.');break;
     case 'acRestore':{const f=$('#importFile');if(f){f.click();break}leaveWelcome();$('#onb').classList.add('hidden');S.welcomed=true;tab='me';render();setTimeout(()=>{const x=$('#importFile');x&&x.click()},80);break}
-    case 'acOut':(async()=>{const c=await cloud();if(c)await c.auth.signOut();delete S.account;save();render();toast('Signed out. Your data stays on this phone.')})();break;
+    case 'acOut':setToken('');delete S.account;save();render();toast('Signed out. Your data stays on this phone.');break;
+    case 'acDel':askConfirm('Delete your account and everything saved online? The data on this phone stays. This can’t be undone.','Delete account',async()=>{
+      try{const r=await api('/account','DELETE');if(!r.ok&&r.status!==401){toast(apiErr(r));return}}catch(e){toast('Couldn’t reach the account service');return}
+      setToken('');delete S.account;save();render();toast('Account deleted. Your data stays on this phone.')});break;
     case 'ppToggle':{const id=b.dataset.id;planPick.has(id)?planPick.delete(id):planPick.add(id);b.classList.toggle('on');b.querySelector('.ppck').textContent=planPick.has(id)?'✓':'';const nb=document.querySelector('#onbIn [data-act=obNext]');if(nb)nb.textContent=planPick.size?'Save and start':'Skip for now';break}
     case 'ppSave':S.settings.myPlans=[...planPick];save();closeSheet();render();toast('Plans saved');break;
     case 'plansSheet':plansSheet();break;
