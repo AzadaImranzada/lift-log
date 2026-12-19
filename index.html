@@ -3979,11 +3979,12 @@ function useTemplate(id){
 /* ---------- voice / text logging ---------- */
 let draft=[],draftKind='workout',draftText='',draftFrom='say';
 const FOODISH=/\b(calories|calorie|kcals?|cals?|kilocalories|proteins?)\b/;
-function handleUtterance(text){
-  text=text.trim();if(!text)return;
+/* sg: the page the words were spoken on, so a voice entry started on one page is never handled as another page's entry */
+function handleUtterance(text,sg){
+  text=text.trim();if(!text)return;const g=sg||seg;
   draftText=text;draftFrom='say';
-  if(seg==='body')return bodyFlow(text);
-  if(seg==='food'||FOODISH.test(normalize(text)))return foodFlow(text);
+  if(g==='body')return bodyFlow(text);
+  if(g==='food'||FOODISH.test(normalize(text)))return foodFlow(text);
   workoutFlow(text);
 }
 let draftUnknown=[];
@@ -4227,7 +4228,7 @@ async function runOCR(file){
 $('#scanBtn').addEventListener('click',()=>openSummary());
 
 /* speech */
-const APP_V='2026-12-18.2';
+const APP_V='2026-12-19.1';
 /* update check: on opening and when coming back to the app, ask the server (skipping caches) for the newest version */
 let updLast=0;
 async function checkUpdate(){if(Date.now()-updLast<60000)return;updLast=Date.now();
@@ -4237,7 +4238,8 @@ function doUpdate(){location.replace(location.pathname+'?v='+Date.now())}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 setTimeout(checkUpdate,2500);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,heard='',recSil=null,recMax=null,recKill=null,recDrop=false;
+let rec=null,listening=false,heard='',recSil=null,recMax=null,recKill=null,recDrop=false,recSeg='workout';
+const sayText={};
 function voiceHelp(msg){const h=$('#voiceHelp');h.textContent=msg;h.classList.toggle('hidden',!msg)}
 /* join results; iPhone sometimes repeats earlier words in later results, so a result that starts with what we have replaces it */
 function joinResults(res){let acc='';for(let i=0;i<res.length;i++){const t=res[i][0].transcript.trim();if(!t)continue;const a=acc.trim().toLowerCase();
@@ -4246,22 +4248,29 @@ function recClear(){clearTimeout(recSil);clearTimeout(recMax);clearTimeout(recKi
 function recFinish(){if(!listening&&!rec)return;recClear();listening=false;const r=rec;rec=null;$('#mic').classList.remove('live');$('#mic').setAttribute('aria-label','Speak');
   try{r&&r.abort()}catch(e){}const box=$('#say');
   if(recDrop){recDrop=false;if(heard){box.value=heard;voiceHelp('Stopped because you left the app. Check the text and tap → to send.')}else voiceHelp('');return}
-  if(heard){box.value='';voiceHelp('');handleUtterance(heard)}}
+  if(heard){box.value='';voiceHelp('');handleUtterance(heard,recSeg)}}
+/* switching page: stop the microphone at once, keep each page's own text, and clear the message under the box */
+function recCancel(){const h=heard;recClear();listening=false;const r=rec;rec=null;heard='';recDrop=false;
+  $('#mic').classList.remove('live');$('#mic').setAttribute('aria-label','Speak');try{r&&r.abort()}catch(e){}return h}
+function segSwitch(old){const box=$('#say');
+  if(listening||rec){const h=recCancel();sayText[old]=h||box.value}else sayText[old]=box.value;
+  box.value=sayText[seg]||'';voiceHelp('')}
 /* stop listening: when you pause for 1.8 s, after 25 s, when you tap the mic again, or when you leave the app */
 function recStop(drop){if(!rec)return;recDrop=!!drop;clearTimeout(recSil);clearTimeout(recMax);try{rec.stop()}catch(e){}clearTimeout(recKill);recKill=setTimeout(recFinish,1500)}
 $('#mic').addEventListener('click',()=>{
   if(!SR){voiceHelp('Voice button isn’t available here. Tap the text box and use the 🎤 key on your phone’s keyboard instead.');$('#say').focus();return}
   if(listening){recStop();return}
   rec=new SR();rec.lang=S.settings.lang;rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
-  heard='';recDrop=false;const box=$('#say');
-  rec.onresult=e=>{heard=joinResults(e.results);box.value=heard;voiceHelp('Listening… stops when you pause. Tap the mic to stop now.');clearTimeout(recSil);recSil=setTimeout(()=>recStop(),1800)};
+  heard='';recDrop=false;recSeg=seg;const box=$('#say'),me=rec;
+  /* ignore late events from a microphone session that was already stopped or replaced */
+  rec.onresult=e=>{if(rec!==me)return;heard=joinResults(e.results);box.value=heard;voiceHelp('Listening… stops when you pause. Tap the mic to stop now.');clearTimeout(recSil);recSil=setTimeout(()=>recStop(),1800)};
   rec.onerror=e=>{
-    if(e.error==='aborted')return;
+    if(rec!==me||e.error==='aborted')return;
     if(e.error==='not-allowed'||e.error==='service-not-allowed')voiceHelp('Microphone or speech is blocked. Allow the microphone for this site in your browser settings (on iPhone also turn on Settings › General › Keyboard › Enable Dictation). You can also use the 🎤 key on the keyboard.');
     else if(e.error==='no-speech')voiceHelp('I didn’t hear anything. Try again.');
     else voiceHelp('Voice stopped ('+e.error+'). You can use the 🎤 key on the keyboard instead.');
   };
-  rec.onend=()=>{if(rec)recFinish()};
+  rec.onend=()=>{if(rec===me)recFinish()};
   try{rec.start();listening=true;$('#mic').classList.add('live');$('#mic').setAttribute('aria-label','Stop listening');voiceHelp('Listening… speak now. It stops when you pause.');
     recSil=setTimeout(()=>{if(!heard){recStop();voiceHelp('I didn’t hear anything. Try again.')}},7000);recMax=setTimeout(()=>recStop(),25000)}
   catch(e){rec=null;voiceHelp('Couldn’t start the microphone. Use the 🎤 key on the keyboard instead.')}
@@ -4291,7 +4300,8 @@ function stopTimer(){clearInterval(tInt);$('#timer').classList.add('hidden')}
 
 /* ---------- render / tabs ---------- */
 function render(){(S.myFoods||[]).forEach(m=>{if(!FDI[m.id])regMyFood(m)});
-  seg=tab==='food'?'food':(tab==='prog'&&progSeg==='body')?'body':'workout';
+  const oldSeg=seg;seg=tab==='food'?'food':(tab==='prog'&&progSeg==='body')?'body':'workout';
+  if(oldSeg!==seg)segSwitch(oldSeg);
   ['today','workouts','food','prog','me'].forEach(t=>$('#v-'+t).classList.toggle('hidden',t!==tab));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   const dock=tab==='today'||tab==='food'||(tab==='prog'&&progSeg==='body');
