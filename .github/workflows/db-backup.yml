@@ -1,0 +1,57 @@
+name: Database backup
+
+# Every night: a full copy of the SkillSet database, encrypted with BACKUP_PASSWORD,
+# kept for 30 days as a run artifact. The repo is public, so the copy is never stored unencrypted.
+# To restore: download the artifact, then
+#   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in skillset.dump.enc -out skillset.dump
+#   pg_restore --clean --if-exists --no-owner -d "<connection>" skillset.dump
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/db-backup.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+env:
+  DB_HOST: pg6001.site4now.net
+  DB_PORT: '6432'
+  DB_NAME: db_acf08a_skillset
+  DB_USER: acf08a_skillset
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make the encrypted copy
+        env:
+          PGPASSWORD: ${{ secrets.DB_PASSWORD }}
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_PASSWORD:-}" ]; then echo "::error::The BACKUP_PASSWORD secret is missing."; exit 1; fi
+          conn="host=$DB_HOST port=$DB_PORT dbname=$DB_NAME user=$DB_USER sslmode=prefer connect_timeout=20"
+          # pg_dump must be at least the server's version, so use the official image for the server's major version.
+          major=$(psql "$conn" -tAc "show server_version_num" | cut -c1-2)
+          echo "::notice title=Server::PostgreSQL $major"
+          docker run --rm -e PGPASSWORD -v "$PWD:/out" "postgres:$major" \
+            pg_dump "$conn" --format=custom --no-owner --file=/out/skillset.dump
+          size=$(stat -c %s skillset.dump)
+          users=$(psql "$conn" -tAc "select count(*) from users")
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in skillset.dump -out skillset.dump.enc -pass env:BACKUP_PASSWORD
+          rm -f skillset.dump
+          echo "::notice title=Backup::$size bytes before encryption, $users accounts"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skillset-db-${{ github.run_id }}
+          path: skillset.dump.enc
+          retention-days: 30
+          if-no-files-found: error
