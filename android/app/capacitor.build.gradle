@@ -8,9 +8,10 @@ android {
 }
 
 dependencies {
-    implementation project(':capacitor-filesystem')
-    implementation project(':capacitor-share')
     implementation project(':capacitor-community-speech-recognition')
+    implementation project(':capacitor-filesystem')
+    implementation project(':capacitor-local-notifications')
+    implementation project(':capacitor-share')
     implementation project(':capgo-capacitor-health')
 
 }

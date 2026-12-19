@@ -1042,7 +1042,7 @@ let storageOK=true;
 const wasV=S&&S.v;
 S=(!S||!S.exercises)?defaultState():upgrade(S);
 if(wasV!==4)save();
-function save(){if(typeof queueCelebrate==='function')queueCelebrate();if(typeof hkQueue==='function')hkQueue();if(typeof cloudQueue==='function')cloudQueue();try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false;toast('Could not save on this device. Export a backup.')}}
+function save(){if(typeof queueCelebrate==='function')queueCelebrate();if(typeof hkQueue==='function')hkQueue();if(typeof cloudQueue==='function')cloudQueue();if(typeof remQueue==='function')remQueue();try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false;toast('Could not save on this device. Export a backup.')}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 let curDate=todayS(), tab='today', seg='workout', progSeg='over', openHist=null, lastEx=null, libPlace='all';
@@ -1959,6 +1959,7 @@ function renderSet(){
   const ms=S.measures.filter(m=>!m.archived);
   $('#meIn').innerHTML=`
   ${accountCard()}
+  ${remCard()}
   <div class="card set-sec" id="goalSec"><h2>Streaks and badges</h2>
     <div class="small mute" style="margin-bottom:8px">Workouts per week.</div>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">${[1,2,3,4,5,6,7].map(n=>`<button class="chip${st.weekGoal===n?' on':''}" data-act="weekGoal" data-n="${n}">${n}</button>`).join('')}</div>
@@ -3663,6 +3664,55 @@ var cloudT=null;
 function cloudQueue(){if(!cloudReady()||!S.account)return;clearTimeout(cloudT);cloudT=setTimeout(cloudPush,3000)}
 async function cloudPush(){if(!cloudReady()||!S.account||!getToken())return;try{const r=await api('/data','PUT',{data:S});if(r.status===401||r.status===404)signedOutByServer()}catch(e){}}
 function finishWelcome(){leaveWelcome();closeSheet();if(needsOnb())startOnb(false);else{$('#onb').classList.add('hidden');render()}}
+/* ---------- reminders (App Store / Google Play app only; scheduled on the phone, no server) ----------
+   For the next 7 days, each reminder is scheduled only if that thing isn't logged yet; any change reschedules them. */
+const REM_BASE=7000;
+const REM_KEYS=[['b',1,'Breakfast'],['l',2,'Lunch'],['d',3,'Dinner'],['w',4,'Water'],['tr',5,'Training'],['wt',6,'Weigh-in']];
+const REM_DEF={b:{on:true,t:'10:30'},l:{on:true,t:'14:30'},d:{on:true,t:'21:30'},w:{on:true,t:'16:00'},tr:{on:true,t:'19:00',days:[]},wt:{on:true,t:'08:00'}};
+const REM_MSG={
+  b:['How was your breakfast? Add it while you remember.','Morning fuel logged? Tap to add your breakfast.','Breakfast done? A quick log keeps your day on track.'],
+  l:['Lunch time logged? Add it in a few taps.','How was lunch? Log it before the afternoon gets busy.','Don’t let lunch slip by. Add it now.'],
+  d:['Don’t forget to add your dinner before that sweet sleep.','Dinner logged? Close the day with the full picture.','One last thing before bed: add your dinner.'],
+  w:['Had enough water today? You’re under half your goal.','Time for a glass of water. Your goal is waiting.','Hydration check: a glass now keeps you on track.'],
+  tr:['Training in 2 hours ({t}). Get your gear ready.','Workout at {t} today. Time to get moving soon.','2 hours to go. Have a snack and some water before you train.'],
+  wt:['Morning weigh-in: step on the scale before breakfast.','Weigh-in time. The same time every day gives the clearest trend.','Quick weigh-in? It takes 10 seconds.']};
+function remCfg(){const r=S.settings.rem=S.settings.rem||{};if(r.on===undefined)r.on=true;
+  for(const k in REM_DEF){r[k]=Object.assign({},REM_DEF[k],r[k]||{});if(k==='tr')r.tr.days=(r.tr.days||[]).slice()}return r}
+function remWeighed(d){const wm=S.measures.find(m=>!m.archived&&m.kind==='weight'&&normName(m.name)==='weight')||S.measures.find(m=>!m.archived&&m.kind==='weight');return !!(wm&&S.body[d]&&S.body[d][wm.id]!=null)}
+function remTrained(d){const w=S.workouts[d];return !!(w&&w.entries&&w.entries.some(e=>(e.sets||[]).some(x=>x.done)))}
+function remNeed(k,d,dt){const fd=S.food[d]||[];
+  if(k==='b'||k==='l'||k==='d')return !fd.some(f=>f.ml===k);
+  if(k==='w')return wGet(d)<wGoal()/2;
+  if(k==='tr')return remCfg().tr.days.includes(dt.getDay())&&!remTrained(d);
+  if(k==='wt')return !remWeighed(d);return false}
+function remLN(){return isNative()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications||null}
+var remT=null;
+function remQueue(){const LN=remLN();if(!LN)return;clearTimeout(remT);remT=setTimeout(remSchedule,1500)}
+async function remSchedule(){const LN=remLN();if(!LN)return;
+  try{if(!S.remAsked&&!needsOnb()){S.remAsked=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}await LN.requestPermissions()}
+    const pend=await LN.getPending();const mine=(pend.notifications||[]).filter(n=>n.id>=REM_BASE&&n.id<REM_BASE+1000);
+    if(mine.length)await LN.cancel({notifications:mine.map(n=>({id:n.id}))});
+    const perm=await LN.checkPermissions();if(perm.display!=='granted')return;
+    const r=remCfg();if(!r.on)return;const now=Date.now(),list=[];
+    for(let i=0;i<7;i++){const dt=new Date();dt.setHours(12,0,0,0);dt.setDate(dt.getDate()+i);const d=dstr(dt);
+      REM_KEYS.forEach(([k,idx])=>{const c=r[k];if(!c.on||!/^\d\d:\d\d$/.test(c.t)||!remNeed(k,d,dt))return;
+        let [h,m]=c.t.split(':').map(Number);if(k==='tr')h-=2;if(h<0)return;
+        const at=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h,m,0);if(at.getTime()<=now+60000)return;
+        const msgs=REM_MSG[k],body=msgs[(dt.getDate()+idx)%msgs.length].replace('{t}',c.t);
+        list.push({id:REM_BASE+i*10+idx,title:'SkillSet',body,schedule:{at,allowWhileIdle:true}})})}
+    if(list.length)await LN.schedule({notifications:list})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)remQueue()});
+setTimeout(remQueue,3000);
+const WD=[[1,'Mo'],[2,'Tu'],[3,'We'],[4,'Th'],[5,'Fr'],[6,'Sa'],[0,'Su']];
+function remCard(){const r=remCfg();
+  const row=([k,,lab])=>{const c=r[k];return `<div class="opt"><label for="rem-${k}">${lab}${k==='tr'?'<span class="small mute" style="display:block;font-weight:500">2 hours before your training time, on your training days</span>':k==='w'?'<span class="small mute" style="display:block;font-weight:500">Only if you’re under half your water goal</span>':'<span class="small mute" style="display:block;font-weight:500">Only if you haven’t logged it yet</span>'}</label>
+    <input type="time" data-remt="${k}" value="${c.t}" aria-label="${lab} time" style="width:auto;min-width:128px">
+    <input id="rem-${k}" class="toggle" type="checkbox" data-rem="${k}" ${c.on?'checked':''}></div>
+    ${k==='tr'&&c.on?`<div class="seg" style="margin:0 0 10px">${WD.map(([n,l])=>`<button data-act="remDay" data-d="${n}" class="${c.days.includes(n)?'on':''}" aria-pressed="${c.days.includes(n)}">${l}</button>`).join('')}</div>${c.days.length?'':'<div class="small mute" style="margin:-4px 0 10px">Pick your training days to get this reminder.</div>'}`:''}`};
+  return `<div class="card set-sec"><h2>Reminders</h2>
+  ${isNative()?'':'<div class="small mute" style="margin-bottom:10px">Reminders work in the SkillSet app from the App Store and Google Play. You can set them up here already.</div>'}
+  <div class="opt"><label for="rem-on"><b>Send reminders</b></label><input id="rem-on" class="toggle" type="checkbox" data-rem="on" ${r.on?'checked':''}></div>
+  ${r.on?REM_KEYS.map(row).join(''):''}</div>`}
 function accountCard(){return `<div class="card set-sec"><h2>Account</h2>${S.account?`<div class="small mute" style="margin-bottom:10px">Signed in as <b>${esc(S.account.email||'')}</b>. Your data backs up automatically.</div><div class="row"><button class="btn sm" data-act="acOut">Sign out</button><button class="btn sm" data-act="acDel">Delete account</button></div>`
   :`<div class="small mute" style="margin-bottom:10px">${cloudReady()?'Create an account to back up your data and use SkillSet on more than one phone.':'Accounts are coming. For now your data stays on this phone; use Backup below to move it.'}</div><div class="row"><button class="btn sm" data-act="acOpen" data-m="signup">Create account</button><button class="btn sm" data-act="acOpen" data-m="signin">Sign in</button></div>`}</div>`}
 
@@ -4265,7 +4315,7 @@ async function runOCR(file){
 $('#scanBtn').addEventListener('click',()=>openSummary());
 
 /* speech */
-const APP_V='2026-12-19.4';
+const APP_V='2026-12-19.5';
 /* update check: on opening and when coming back to the app, ask the server (skipping caches) for the newest version */
 let updLast=0;
 /* the App Store / Google Play app updates through the store, so it never checks the web copy */
@@ -4373,6 +4423,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-tab-go]');
 
 /* ---------- input changes ---------- */
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.rem){const r=remCfg(),k=e.target.dataset.rem;if(k==='on')r.on=e.target.checked;else r[k].on=e.target.checked;save();const y=window.scrollY;render();window.scrollTo(0,y);return}
+  if(e.target.dataset&&e.target.dataset.remt){const r=remCfg(),k=e.target.dataset.remt;if(/^\d\d:\d\d$/.test(e.target.value)){r[k].t=e.target.value;save()}return}
   if(e.target.id==='cpDate'){if(e.target.value&&cpTo){cpTo.d=e.target.value;openCopyMeal()}return}
   const el=e.target;
   if(el.id==='panHome'){S.settings.panHome=el.checked;save();const sc=$('#sheet').scrollTop;showPantry();$('#sheet').scrollTop=sc;return}
@@ -4476,6 +4528,7 @@ document.addEventListener('click',e=>{
     case 'profSetup':startOnb(false);break;
     case 'acMode':{const m=b.dataset.m;if(!$('#onb').classList.contains('hidden'))$('#onbIn').innerHTML=accountHTML(m,true);else openSheet(accountHTML(m,false));break}
     case 'acOpen':openSheet(accountHTML(b.dataset.m,false));break;
+    case 'remDay':{const r=remCfg(),n=+b.dataset.d,i=r.tr.days.indexOf(n);if(i>=0)r.tr.days.splice(i,1);else r.tr.days.push(n);save();const y=window.scrollY;render();window.scrollTo(0,y);break}
     case 'acSubmit':acSubmit(b.dataset.m).catch(()=>toast('Couldn’t reach the account service'));break;
     case 'acForgot':{const e=$('#acEmail');fgEmail=e?e.value.trim():fgEmail;fgInW=!!b.closest('#onbIn');showForgot(1);break}
     case 'fgSend':fgSend(!!b.dataset.again).catch(()=>toast('Couldn’t reach the account service'));break;
