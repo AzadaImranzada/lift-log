@@ -23,8 +23,10 @@ jobs:
           if (-not (Test-Path $msd)) { choco install webdeploy -y --no-progress | Out-Null }
           New-Item -ItemType Directory -Force srvlogs | Out-Null
           $src = "-source:contentPath=nicoazeri-001-site2/logs,computerName=https://win6107.site4now.net:8172/MsDeploy.axd?site=nicoazeri-001-site2,userName=nicoazeri-001,password=$env:DEPLOY_PASSWORD,authType=Basic"
-          & $msd -verb:sync $src ("-dest:contentPath=" + (Resolve-Path srvlogs).Path) -allowUntrusted | Out-Null
-          $f = Get-ChildItem srvlogs -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          $m = (& $msd -verb:sync $src ("-dest:contentPath=" + (Resolve-Path srvlogs).Path) -allowUntrusted 2>&1 | Out-String) -replace '\s+', ' '
+          Write-Output "::notice title=download::$($m.Substring(0, [Math]::Min(600, $m.Length)))"
+          Get-ChildItem srvlogs -Recurse | ForEach-Object { Write-Output "::notice title=file::$($_.FullName) $($_.Length)" }
+          $f = Get-ChildItem srvlogs -File -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1
           if (-not $f) { Write-Output "::warning::No log files found"; exit 0 }
           $t = (Get-Content $f.FullName -Raw)
           $i = $t.LastIndexOf('Reset email failed')
@@ -33,3 +35,4 @@ jobs:
           for ($k = 0; $k -lt [Math]::Min($part.Length, 4000); $k += 900) {
             Write-Output "::notice title=$($f.Name) part $k::$($part.Substring($k, [Math]::Min(900, $part.Length - $k)))"
           }
+          exit 0
