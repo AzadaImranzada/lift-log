@@ -83,6 +83,10 @@ jobs:
           # DoNotDeleteRule: never delete files already on site2. AppOffline: pause the site while files are replaced.
           & $msd -verb:sync $src $dst -allowUntrusted -enableRule:AppOffline -enableRule:DoNotDeleteRule
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # DoNotDeleteRule also stops Web Deploy from removing its own app_offline.htm, which keeps the site paused. Remove just that file.
+          $off = "-dest:filePath=$env:DEPLOY_SITE/app_offline.htm,computerName=$env:DEPLOY_URL,userName=$env:DEPLOY_USER,password=$env:DEPLOY_PASSWORD,authType=Basic"
+          & $msd -verb:delete $off -allowUntrusted
+          Write-Output "::notice title=app_offline::delete exit code $LASTEXITCODE"
 
       - name: Check the API answers
         shell: pwsh
