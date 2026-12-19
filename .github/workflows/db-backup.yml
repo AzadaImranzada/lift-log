@@ -2,7 +2,7 @@ name: Database backup
 
 # Every night: a full copy of the SkillSet database, encrypted with BACKUP_PASSWORD,
 # kept for 30 days as a run artifact. The repo is public, so the copy is never stored unencrypted.
-# To restore: download the artifact, then
+# To restore: download the artifact (needs a GitHub login), then
 #   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in skillset.dump.enc -out skillset.dump
 #   pg_restore --clean --if-exists --no-owner -d "<connection>" skillset.dump
 
