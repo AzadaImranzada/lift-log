@@ -81,6 +81,13 @@ jobs:
         shell: pwsh
         run: |
           Start-Sleep -Seconds 10
-          $r = Invoke-RestMethod -Uri "$env:API_URL/health" -TimeoutSec 60
-          $r | ConvertTo-Json
-          if (-not $r.ok) { exit 1 }
+          foreach ($path in @('/', '/health')) {
+            try {
+              $r = Invoke-WebRequest -Uri "$env:API_URL$path" -TimeoutSec 60 -SkipHttpErrorCheck
+              $body = ($r.Content -replace '\s+', ' ')
+              if ($body.Length -gt 400) { $body = $body.Substring(0, 400) }
+              Write-Output "::notice title=$path::HTTP $($r.StatusCode) $body"
+            } catch { Write-Output "::warning title=$path::$($_.Exception.Message)" }
+          }
+          $h = Invoke-RestMethod -Uri "$env:API_URL/health" -TimeoutSec 60 -SkipHttpErrorCheck
+          if (-not $h.ok) { exit 1 }
