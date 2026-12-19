@@ -89,6 +89,19 @@ jobs:
           Write-Output "::notice title=app_offline::exit $LASTEXITCODE $($msg.Substring(0, [Math]::Min(500, $msg.Length)))"
           exit 0
 
+      - name: Start the site's app pool if it is stopped
+        shell: pwsh
+        env:
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD }}
+        run: |
+          $msd = 'C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe'
+          foreach ($mode in @('StartAppPool', 'RecycleAppPool')) {
+            $d = "-dest:recycleApp=$env:DEPLOY_SITE,recycleMode=$mode,computerName=$env:DEPLOY_URL,userName=$env:DEPLOY_USER,password=$env:DEPLOY_PASSWORD,authType=Basic"
+            $msg = (& $msd -verb:sync -source:recycleApp $d -allowUntrusted 2>&1 | Out-String) -replace '\s+', ' '
+            Write-Output "::notice title=$mode::exit $LASTEXITCODE $($msg.Substring(0, [Math]::Min(400, $msg.Length)))"
+          }
+          exit 0
+
       - name: Check the API answers
         shell: pwsh
         run: |
