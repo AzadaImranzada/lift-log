@@ -1,0 +1,86 @@
+name: API
+
+# Builds the SkillSet API and uploads it to SmarterASP.net site2 (nicoazeri-001-site2) only.
+# Passwords come from the repository secrets DB_PASSWORD and DEPLOY_PASSWORD and are never printed.
+
+on:
+  push:
+    branches: [main]
+    paths: ['api/**', '.github/workflows/api.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-deploy
+  cancel-in-progress: false
+
+env:
+  DB_HOST: pg6001.site4now.net
+  DB_PORT: '6432'
+  DB_NAME: db_acf08a_skillset
+  DB_USER: acf08a_skillset
+  DEPLOY_URL: https://win6107.site4now.net:8172/MsDeploy.axd?site=nicoazeri-001-site2
+  DEPLOY_SITE: nicoazeri-001-site2
+  DEPLOY_USER: nicoazeri-001
+
+jobs:
+  check-db:
+    name: Check the database answers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Connect to PostgreSQL
+        env:
+          PGPASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          if [ -z "$PGPASSWORD" ]; then echo "::error::The DB_PASSWORD secret is missing."; exit 1; fi
+          psql "host=$DB_HOST port=$DB_PORT dbname=$DB_NAME user=$DB_USER sslmode=prefer connect_timeout=20" \
+            -v ON_ERROR_STOP=1 -c "select current_database(), current_user, version();"
+
+  deploy:
+    name: Build and upload to site2
+    needs: check-db
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet publish api/SkillSetApi.csproj -c Release -o api/out
+
+      - name: Write database settings (only on the server, never committed)
+        shell: pwsh
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          $pw = $env:DB_PASSWORD -replace '"', '""'
+          $cs = "Host=$env:DB_HOST;Port=$env:DB_PORT;Database=$env:DB_NAME;Username=$env:DB_USER;Password=`"$pw`";SSL Mode=Prefer;Timeout=20"
+          @{ ConnectionStrings = @{ Db = $cs } } | ConvertTo-Json -Depth 3 | Set-Content -Encoding utf8 api/out/appsettings.Production.json
+
+      - name: Upload to site2 with Web Deploy
+        shell: pwsh
+        env:
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD }}
+        run: |
+          if (-not $env:DEPLOY_PASSWORD) { Write-Output "::error::The DEPLOY_PASSWORD secret is missing."; exit 1 }
+          if ($env:DEPLOY_PASSWORD -match '[,"]') { Write-Output "::error::DEPLOY_PASSWORD contains a comma or a double quote, which Web Deploy can't take here."; exit 1 }
+          $msd = 'C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe'
+          if (-not (Test-Path $msd)) { choco install webdeploy -y --no-progress | Out-Null }
+          $src = '-source:contentPath=' + (Resolve-Path api/out).Path
+          $dst = "-dest:contentPath=$env:DEPLOY_SITE,computerName=$env:DEPLOY_URL,userName=$env:DEPLOY_USER,password=$env:DEPLOY_PASSWORD,authType=Basic"
+          # DoNotDeleteRule: never delete files already on site2. AppOffline: pause the site while files are replaced.
+          & $msd -verb:sync $src $dst -allowUntrusted -enableRule:AppOffline -enableRule:DoNotDeleteRule
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check the API answers
+        if: ${{ vars.API_URL != '' }}
+        shell: pwsh
+        run: |
+          Start-Sleep -Seconds 10
+          $r = Invoke-RestMethod -Uri "${{ vars.API_URL }}/health" -TimeoutSec 60
+          $r | ConvertTo-Json
+          if (-not $r.ok) { exit 1 }

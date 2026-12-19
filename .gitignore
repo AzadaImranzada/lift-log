@@ -1,0 +1,4 @@
+api/bin/
+api/obj/
+api/out/
+api/appsettings.Production.json
