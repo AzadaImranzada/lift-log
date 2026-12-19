@@ -98,8 +98,27 @@ jobs:
               $r = Invoke-WebRequest -Uri "$env:API_URL$path" -TimeoutSec 60 -SkipHttpErrorCheck
               $body = ($r.Content -replace '\s+', ' ')
               if ($body.Length -gt 400) { $body = $body.Substring(0, 400) }
-              Write-Output "::notice title=$path::HTTP $($r.StatusCode) $body"
+              Write-Output "::notice title=$path::HTTP $($r.StatusCode) server=$($r.Headers['Server']) $body"
             } catch { Write-Output "::warning title=$path::$($_.Exception.Message)" }
           }
           $h = Invoke-RestMethod -Uri "$env:API_URL/health" -TimeoutSec 60 -SkipHttpErrorCheck
           if (-not $h.ok) { exit 1 }
+
+      - name: Show the server's start-up log
+        if: always()
+        shell: pwsh
+        env:
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD }}
+        run: |
+          $msd = 'C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe'
+          New-Item -ItemType Directory -Force srvlogs | Out-Null
+          $src = "-source:contentPath=$env:DEPLOY_SITE/logs,computerName=$env:DEPLOY_URL,userName=$env:DEPLOY_USER,password=$env:DEPLOY_PASSWORD,authType=Basic"
+          $msg = (& $msd -verb:sync $src ("-dest:contentPath=" + (Resolve-Path srvlogs).Path) -allowUntrusted 2>&1 | Out-String) -replace '\s+', ' '
+          Write-Output "::notice title=log download::exit $LASTEXITCODE $($msg.Substring(0, [Math]::Min(300, $msg.Length)))"
+          $f = Get-ChildItem srvlogs -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if ($f) {
+            $t = (Get-Content $f.FullName -Raw) -replace '\s+', ' '
+            if ($t.Length -gt 1500) { $t = $t.Substring($t.Length - 1500) }
+            Write-Output "::notice title=$($f.Name)::$t"
+          }
+          exit 0
