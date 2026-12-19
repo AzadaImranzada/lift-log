@@ -2,3 +2,9 @@ api/bin/
 api/obj/
 api/out/
 api/appsettings.Production.json
+node_modules/
+www/
+ios/App/App/public/
+android/app/src/main/assets/public/
+ios/App/App/capacitor.config.json
+android/app/src/main/assets/capacitor.config.json

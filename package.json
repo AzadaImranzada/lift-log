@@ -1,0 +1,25 @@
+{
+  "name": "skillset",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SkillSet app for iPhone and Android (Capacitor wrapper around index.html)",
+  "scripts": {
+    "build": "node tools/copy-web.mjs",
+    "sync": "npm run build && npx cap sync",
+    "ios": "npm run sync && npx cap open ios",
+    "android": "npm run sync && npx cap open android"
+  },
+  "engines": { "node": ">=24" },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor-community/speech-recognition": "^9.0.0",
+    "@capgo/capacitor-health": "^9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

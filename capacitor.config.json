@@ -1,0 +1,7 @@
+{
+  "appId": "com.fitskillset.app",
+  "appName": "SkillSet",
+  "webDir": "www",
+  "ios": { "contentInset": "never" },
+  "android": { "allowMixedContent": false }
+}

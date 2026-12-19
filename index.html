@@ -1182,7 +1182,7 @@ function badgeBanner(e,text){let b=document.getElementById('bbanner');if(!b){b=d
 async function phoneNotify(title,body){try{if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
   const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg&&reg.showNotification)await reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'badge'});else new Notification(title,{body,icon:'icon-192.png'})}catch(e){}}
 async function notifOn(){if(typeof Notification==='undefined'){toast('This browser can’t show notifications. On iPhone, add SkillSet to your Home Screen first.');return}
-  try{if(navigator.serviceWorker&&!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register('sw.js')}catch(e){}
+  try{if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&navigator.serviceWorker&&!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register('sw.js')}catch(e){}
   const r=await Notification.requestPermission();S.settings.notif=r==='granted';save();toast(r==='granted'?'Badge notifications are on':'Notifications are off. You can allow them in your phone settings.');if(tab==='me')render()}
 /* ask the weekly workout goal again every 3 months */
 function weekAsk(){const st=S.settings;if(curDate!==todayS()||!st.weekGoal||!st.weekGoalAt)return '';
@@ -4265,10 +4265,12 @@ async function runOCR(file){
 $('#scanBtn').addEventListener('click',()=>openSummary());
 
 /* speech */
-const APP_V='2026-12-19.3';
+const APP_V='2026-12-19.4';
 /* update check: on opening and when coming back to the app, ask the server (skipping caches) for the newest version */
 let updLast=0;
-async function checkUpdate(){if(Date.now()-updLast<60000)return;updLast=Date.now();
+/* the App Store / Google Play app updates through the store, so it never checks the web copy */
+function isNative(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}
+async function checkUpdate(){if(isNative())return;if(Date.now()-updLast<60000)return;updLast=Date.now();
   try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
     if(m&&m[1]!==APP_V&&m[1]>APP_V){const bar=$('#updBar');if(bar){bar.querySelector('span').textContent='New version ready';bar.classList.remove('hidden')}}}catch(e){}}
 function doUpdate(){location.replace(location.pathname+'?v='+Date.now())}
@@ -4294,7 +4296,21 @@ function segSwitch(old){const box=$('#say');
   box.value=sayText[seg]||'';voiceHelp('')}
 /* stop listening: when you pause for 1.8 s, after 25 s, when you tap the mic again, or when you leave the app */
 function recStop(drop){if(!rec)return;recDrop=!!drop;clearTimeout(recSil);clearTimeout(recMax);try{rec.stop()}catch(e){}clearTimeout(recKill);recKill=setTimeout(recFinish,1500)}
+/* in the App Store / Google Play app, speech goes through the phone's own speech service (the web version isn't available inside apps) */
+let nsrL=null;
+async function nativeMic(P){
+  try{let p=await P.checkPermissions();if(p.speechRecognition!=='granted')p=await P.requestPermissions();
+    if(p.speechRecognition!=='granted'){voiceHelp('Microphone or speech is blocked. Allow it in your phone’s Settings › SkillSet, or use the 🎤 key on the keyboard.');return}}catch(e){}
+  heard='';recDrop=false;recSeg=seg;const box=$('#say');
+  const me={stop:()=>{P.stop().catch(()=>{})},abort:()=>{P.stop().catch(()=>{})}};rec=me;
+  try{if(nsrL){nsrL.remove();nsrL=null}nsrL=await P.addListener('partialResults',d=>{if(rec!==me)return;const t=((d&&d.matches&&d.matches[0])||'').trim();if(!t)return;
+    heard=t;box.value=heard;voiceHelp('Listening… stops when you pause. Tap the mic to stop now.');clearTimeout(recSil);recSil=setTimeout(()=>recStop(),1800)})}catch(e){}
+  listening=true;$('#mic').classList.add('live');$('#mic').setAttribute('aria-label','Stop listening');voiceHelp('Listening… speak now. It stops when you pause.');
+  recSil=setTimeout(()=>{if(!heard){recStop();voiceHelp('I didn’t hear anything. Try again.')}},7000);recMax=setTimeout(()=>recStop(),25000);
+  P.start({language:S.settings.lang,partialResults:true,popup:false,maxResults:1}).catch(()=>{if(rec===me){recClear();listening=false;rec=null;$('#mic').classList.remove('live');$('#mic').setAttribute('aria-label','Speak');voiceHelp('Couldn’t start the microphone. Use the 🎤 key on the keyboard instead.')}})}
 $('#mic').addEventListener('click',()=>{
+  const NSR=isNative()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition;
+  if(NSR){if(listening){recStop();return}nativeMic(NSR);return}
   if(!SR){voiceHelp('Voice button isn’t available here. Tap the text box and use the 🎤 key on your phone’s keyboard instead.');$('#say').focus();return}
   if(listening){recStop();return}
   rec=new SR();rec.lang=S.settings.lang;rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
@@ -4736,6 +4752,10 @@ document.addEventListener('click',e=>{
 
 async function exportData(){
   const name='skillset-backup-'+todayS()+'.json';
+  /* in the App Store / Google Play app: save the file, then open the share sheet (Save to Files, AirDrop, email…) */
+  const P=isNative()&&window.Capacitor.Plugins;
+  if(P&&P.Filesystem&&P.Share){try{const w=await P.Filesystem.writeFile({path:name,data:JSON.stringify(S,null,1),directory:'CACHE',encoding:'utf8'});
+    await P.Share.share({title:name,files:[w.uri]})}catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Couldn’t export the backup')}return}
   const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
   try{
     const file=new File([blob],name,{type:'application/json'});
